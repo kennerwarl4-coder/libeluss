@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { NavLink } from 'react-router';
 import { Icon, type IconName } from './Icon';
 
 const itemClass =
@@ -18,6 +19,16 @@ export function SidebarItem({ icon, label, active, ...rest }: Props) {
       <Icon name={icon} />
       {label}
     </button>
+  );
+}
+
+/** Item da barra que leva a uma tela. */
+export function SidebarLink({ icon, label, to }: { icon: IconName; label: string; to: string }) {
+  return (
+    <NavLink to={to} className={({ isActive }) => `${itemClass} ${isActive ? 'text-ink' : 'text-pencil'}`}>
+      <Icon name={icon} />
+      {label}
+    </NavLink>
   );
 }
 

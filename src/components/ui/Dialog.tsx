@@ -1,22 +1,30 @@
 import { Dialog as Radix } from 'radix-ui';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button } from './Button';
 
 type Props = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   title: string;
-  description?: string;
-  children: ReactNode;
-  /** Botão principal do diálogo. "Cancelar" já vem pronto. */
-  action: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+  /** Texto do botão principal. Sem ele, o diálogo só tem "Fechar". */
+  submit?: string;
+  onSubmit?: () => void;
+  sending?: boolean;
+  /** Recusa do banco, já em português. */
+  error?: string | null;
+  /** Há texto digitado: fechar pergunta antes. */
+  dirty?: boolean;
 };
 
-export function Dialog({ open, onOpenChange, title, description, children, action }: Props) {
+/** Diálogo com formulário. Monte só enquanto estiver aberto. Ctrl + Enter salva. */
+export function Dialog({ onClose, title, description, children, submit, onSubmit, sending, error, dirty }: Props) {
   // O Radix só devolve o foco a um Trigger próprio; aqui o diálogo pode abrir de qualquer lugar.
   const opener = useRef<Element | null>(null);
+  const [asking, setAsking] = useState(false);
+
   return (
-    <Radix.Root open={open} onOpenChange={onOpenChange}>
+    <Radix.Root open onOpenChange={() => (dirty ? setAsking(true) : onClose())}>
       <Radix.Portal>
         <Radix.Overlay className="fixed inset-0 z-40 grid items-end justify-items-center overflow-y-auto bg-ink/18 sm:items-center sm:p-6">
           <Radix.Content
@@ -28,19 +36,55 @@ export function Dialog({ open, onOpenChange, title, description, children, actio
               event.preventDefault();
               if (opener.current instanceof HTMLElement) opener.current.focus();
             }}
-            className="flex w-full max-w-lg flex-col gap-4 rounded-sheet border bg-paper p-6 outline-none"
+            className="w-full max-w-lg rounded-sheet border bg-paper p-6 outline-none"
           >
-            <div>
-              <Radix.Title className="text-section">{title}</Radix.Title>
-              {description && <Radix.Description className="text-second text-pencil">{description}</Radix.Description>}
-            </div>
-            {children}
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
-              <Radix.Close asChild>
-                <Button kind="quiet">Cancelar</Button>
-              </Radix.Close>
-              {action}
-            </div>
+            <form
+              noValidate
+              className="flex flex-col gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!sending && event.currentTarget.checkValidity()) onSubmit?.();
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+                // Espera o campo atual registrar o que foi digitado.
+                const form = event.currentTarget;
+                setTimeout(() => form.requestSubmit());
+              }}
+            >
+              <div>
+                <Radix.Title className="text-section">{title}</Radix.Title>
+                {description && (
+                  <Radix.Description className="text-second text-pencil">{description}</Radix.Description>
+                )}
+              </div>
+              {children}
+              <p role="alert" className="text-red empty:hidden">
+                {error}
+              </p>
+              {asking ? (
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+                  <p className="mr-auto">Descartar o que você escreveu?</p>
+                  <Button autoFocus onClick={() => setAsking(false)}>
+                    Continuar
+                  </Button>
+                  <Button kind="danger" onClick={onClose}>
+                    Descartar
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap justify-end gap-3 pt-2">
+                  <Radix.Close asChild>
+                    <Button kind="quiet">{submit ? 'Cancelar' : 'Fechar'}</Button>
+                  </Radix.Close>
+                  {submit && (
+                    <Button kind="main" type="submit" sending={sending && 'Salvando'}>
+                      {submit}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </form>
           </Radix.Content>
         </Radix.Overlay>
       </Radix.Portal>

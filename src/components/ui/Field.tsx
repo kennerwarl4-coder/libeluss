@@ -3,11 +3,20 @@ import { controlClass } from './control';
 
 type ControlProps = { id: string; 'aria-describedby': string | undefined; 'aria-invalid': true | undefined };
 
-export type FieldTexts = { label: string; hint?: ReactNode; error?: string | null };
+export type FieldTexts = {
+  label: string;
+  hint?: ReactNode;
+  error?: string | null;
+  /** Endereço fixo do campo, para um link levar o foco até ele. */
+  id?: string;
+};
+
+type FieldProps = FieldTexts & { children: (props: ControlProps) => ReactNode };
 
 /** Rótulo, ajuda e erro ligados ao campo, para o leitor de tela anunciar. */
-export function Field({ label, hint, error, children }: FieldTexts & { children: (props: ControlProps) => ReactNode }) {
-  const id = useId();
+export function Field({ label, hint, error, id: fixedId, children }: FieldProps) {
+  const ownId = useId();
+  const id = fixedId ?? ownId;
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <div className="flex flex-col gap-1 bg-paper">
@@ -27,17 +36,17 @@ export function Field({ label, hint, error, children }: FieldTexts & { children:
   );
 }
 
-export function TextField({ label, hint, error, ...rest }: FieldTexts & ComponentProps<'input'>) {
+export function TextField({ label, hint, error, id, ...rest }: FieldTexts & ComponentProps<'input'>) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} hint={hint} error={error} id={id}>
       {(control) => <input type="text" {...rest} {...control} className={controlClass} />}
     </Field>
   );
 }
 
-export function TextArea({ label, hint, error, ...rest }: FieldTexts & ComponentProps<'textarea'>) {
+export function TextArea({ label, hint, error, id, ...rest }: FieldTexts & ComponentProps<'textarea'>) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} hint={hint} error={error} id={id}>
       {(control) => <textarea rows={3} {...rest} {...control} className={`${controlClass} max-w-[68ch] resize-y`} />}
     </Field>
   );

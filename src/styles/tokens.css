@@ -93,6 +93,10 @@
 }
 
 @layer base {
+  /* Campo que recebe foco por link não fica escondido atrás do cabeçalho fixo. */
+  html {
+    scroll-padding-top: 120px;
+  }
   * {
     border-color: var(--line);
   }

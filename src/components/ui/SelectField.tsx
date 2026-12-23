@@ -11,9 +11,9 @@ type Props<T extends string> = FieldTexts & {
 };
 
 export function SelectField<T extends string>(props: Props<T>) {
-  const { label, hint, error, value, onChange, options, placeholder = 'Escolher', disabled } = props;
+  const { label, hint, error, id, value, onChange, options, placeholder = 'Escolher', disabled } = props;
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} hint={hint} error={error} id={id}>
       {(control) => (
         <Select.Root value={value ?? ''} onValueChange={(next) => onChange(next as T)} disabled={disabled}>
           <Select.Trigger {...control} className={`${controlClass} flex items-center justify-between gap-3 text-left`}>

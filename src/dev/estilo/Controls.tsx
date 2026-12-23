@@ -86,19 +86,17 @@ export function Controls() {
           <Button onClick={() => notify('Tarefa concluída', () => notify('Tarefa reaberta'))}>Aviso com desfazer</Button>
           <Button onClick={() => notify('Salvo')}>Aviso simples</Button>
         </div>
-        <Dialog
-          open={open}
-          onOpenChange={setOpen}
-          title="Avançar para Selecionada"
-          description="Ainda falta 1 item."
-          action={
-            <Button kind="main" onClick={() => setOpen(false)}>
-              Avançar mesmo assim
-            </Button>
-          }
-        >
-          <TextArea label="Motivo" />
-        </Dialog>
+        {open && (
+          <Dialog
+            onClose={() => setOpen(false)}
+            title="Avançar para Selecionada"
+            description="Ainda falta 1 item."
+            submit="Avançar mesmo assim"
+            onSubmit={() => setOpen(false)}
+          >
+            <TextArea label="Motivo" />
+          </Dialog>
+        )}
       </section>
 
       <section className="flex flex-col gap-4">

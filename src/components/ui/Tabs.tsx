@@ -1,5 +1,5 @@
 import { Tabs as Radix } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 type Props<T extends string> = {
   label: string;
@@ -9,9 +9,16 @@ type Props<T extends string> = {
 };
 
 export function Tabs<T extends string>({ label, value, onChange, tabs }: Props<T>) {
+  const list = useRef<HTMLDivElement>(null);
+  // No celular as abas rolam para o lado: a ativa fica sempre inteira na tela.
+  useEffect(() => {
+    const active = list.current?.querySelector<HTMLElement>('[data-state=active]');
+    if (list.current && active) list.current.scrollLeft = active.offsetLeft - (list.current.clientWidth - active.offsetWidth) / 2;
+  }, [value]);
+
   return (
     <Radix.Root value={value} onValueChange={(next) => onChange(next as T)}>
-      <Radix.List aria-label={label} className="flex gap-1 overflow-x-auto border-b bg-paper">
+      <Radix.List ref={list} aria-label={label} className="relative flex gap-1 overflow-x-auto border-b bg-paper">
         {tabs.map((tab) => (
           <Radix.Trigger
             key={tab.value}
