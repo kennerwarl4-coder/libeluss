@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+
+:root {
+  --paper: #fdfcf7; /* fundo da página */
+  --paper-side: #faf8f2; /* barra lateral */
+  --paper-mark: #faf9e8; /* linha destacada */
+  --note: #f2e9a8; /* post-it: só para o alerta principal */
+  --line: #ddd8c8; /* bordas */
+  --rule: #cfd8e8; /* pauta e quadriculado */
+  --margin: #e3b5b5; /* margem vermelha do caderno */
+  --ink: #2a3f6b; /* texto principal, ação, item ativo */
+  --pencil: #6b6a62; /* texto secundário */
+  --red: #b5362f; /* negativo, vencido, ação destrutiva */
+  --green: #1d7a58; /* positivo, concluído */
+  --amber: #8a5a00; /* atenção */
+
+  --hand: 'Kalam', 'Segoe Print', cursive;
+  --figures: 'Caveat', 'Segoe Print', cursive;
+  --weight: 300;
+}
+
+/* Modo legível: fonte do sistema, texto secundário mais escuro e papel sem pauta. */
+:root.legivel {
+  --pencil: #4a4943;
+  --hand: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --figures: var(--hand);
+  --weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zera a paleta, as letras e as sombras de fábrica: só existe o que está aqui. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-side: var(--paper-side);
+  --color-paper-mark: var(--paper-mark);
+  --color-note: var(--note);
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-margin: var(--margin);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-red: var(--red);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+
+  --font-weight-light: var(--weight);
+  --font-weight-regular: 400;
+
+  --text-title: 28px;
+  --text-title--line-height: 36px;
+  --text-section: 20px;
+  --text-section--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-second: 14px;
+  --text-second--line-height: 20px;
+  --text-min: 13px;
+  --text-min--line-height: 20px;
+  --text-stat: 24px;
+  --text-stat--line-height: 32px;
+
+  --radius-sheet: 4px;
+  --default-transition-duration: 120ms;
+}
+
+/* Estados. O atributo data-show existe só para a página /estilo exibi-los parados. */
+@custom-variant hov {
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      @slot;
+    }
+  }
+  &[data-show='hover'] {
+    @slot;
+  }
+}
+@custom-variant press {
+  &:active:not(:disabled, [aria-disabled='true']) {
+    @slot;
+  }
+  &[data-show='press'] {
+    @slot;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--hand);
+    font-weight: var(--weight);
+    font-size: 16px;
+    line-height: 24px;
+    font-synthesis: none;
+  }
+  button:not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+  :focus-visible,
+  [data-show='focus'] {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--note);
+  }
+}
+
+/* Número em coluna: os algarismos da Caveat têm quase a mesma largura (desvio de até 0,6 px). */
+@utility figures {
+  font-family: var(--figures);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 24px;
+  white-space: nowrap;
+  :root.legivel & {
+    font-size: 16px;
+    font-weight: 400;
+  }
+}
+
+/* Folhas. A pauta só aparece nos vazios: todo bloco de conteúdo tem fundo de papel. */
+@utility sheet-ruled {
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 100% 24px;
+  background-position: 0 23px;
+  :root.legivel & {
+    background-image: none;
+  }
+}
+@utility sheet-grid {
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 20px 20px;
+  :root.legivel & {
+    background-image: none;
+  }
+}
+
+/* Três furos de fichário na lateral da linha. */
+@utility binder {
+  position: relative;
+  padding-left: 40px;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 14px;
+    width: 8px;
+    background: radial-gradient(circle, var(--line) 3px, transparent 3.5px) 0 0 / 8px 33.333%;
+  }
+}
+
+/* Risco de caneta sobre a entrega concluída, mesmo quando o texto quebra em duas linhas. */
+@utility pen-strike {
+  background: url('/risco.svg') center / 100% 24px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
