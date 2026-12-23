@@ -1,0 +1,12 @@
+# Sistema operacional low ticket
+- Dono: Eduardo, que não programa. Fale em português simples.
+- PROMPT.md é a fonte oficial. PROGRESSO.md diz onde paramos. Leia os dois ao começar.
+- Um bloco por vez. Pare no fim de cada bloco e espere aprovação.
+- Dinheiro em centavos inteiros. Toda fórmula fica no SQL, nunca na tela.
+- Ações sensíveis só pelas funções do banco, via src/lib/rpc.ts.
+- Migração já enviada nunca é editada. Crie outra e rode `node scripts/testar-banco.mjs`.
+- Não envie migração nem publique sem aprovação.
+- Visual: papel e caneta, só as cores e fontes de tokens.css. Sem sombra, gradiente ou emoji.
+- Pauta nunca atravessa texto. Sem dados não é zero.
+- Nenhuma função, dependência ou tela fora do PROMPT.md. Anote a ideia em PROGRESSO.md.
+- Antes de dizer "pronto": tipos, lint, testes e captura de tela examinada.
