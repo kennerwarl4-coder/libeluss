@@ -58,6 +58,7 @@ export type PlannedTask = {
   planned_for: string | null;
   is_main: boolean;
   offer_id: string | null;
+  completed_on: string | null;
 };
 
 export const isOpen = (task: { status: TaskStatus }) => task.status !== 'concluida' && task.status !== 'cancelada';

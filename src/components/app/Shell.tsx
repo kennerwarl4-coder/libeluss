@@ -72,15 +72,16 @@ function Frame() {
 
   return (
     <DayContext value={today.data?.day ?? ''}>
-      <div className="min-h-screen pb-16 md:pb-0 md:pl-20">
+      <div className="min-h-screen pb-16 md:pb-0 md:pl-24">
         <nav
           aria-label="Principal"
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-paper-side md:inset-y-0 md:right-auto md:w-20 md:flex-col md:border-t-0 md:border-r md:py-4"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-paper-side md:inset-y-0 md:right-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:py-4"
         >
           <SidebarLink icon="hoje" label="Hoje" to="/hoje" />
           <SidebarLink icon="ofertas" label="Ofertas" to="/ofertas" />
           <AnnotateButton onClick={() => setOverlay('idea')} disabled={!ready} />
           <SidebarLink icon="financas" label="Finanças" to="/financas" />
+          <SidebarLink icon="planejamento" label="Planejamento" to="/planejamento" />
           <div className="hidden md:mt-auto md:flex">
             <SidebarLink icon="ajustes" label="Ajustes" to="/ajustes" />
           </div>

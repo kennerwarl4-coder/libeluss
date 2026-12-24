@@ -62,7 +62,7 @@ export const workspaceQuery = queryOptions({
     take<Workspace>(
       supabase
         .from('workspaces')
-        .select('id,timezone,ad_tax_bp,tax_bp,fee_per_order_cents,reserve_cents,test_budget_cents,test_pool_cents,test_pool_since,wip_research,wip_selected,wip_build,wip_ready,wip_prove')
+        .select('id,name,phase,weekly_day_goal,closing_hour,timezone,ad_tax_bp,tax_bp,fee_per_order_cents,reserve_cents,test_budget_cents,test_pool_cents,test_pool_since,wip_research,wip_selected,wip_build,wip_ready,wip_prove')
         .single(),
     ),
 });
@@ -124,8 +124,11 @@ const affected = {
   metrics: ['today', 'offers', 'offer', 'rounds', 'metrics', 'cash', 'result', 'goals'],
   test: ['today', 'offers', 'offer', 'gate', 'rounds', 'cash', 'goals', 'workspace'],
   money: ['today', 'cash', 'result', 'tx', 'goals', 'workspace', 'accounts'],
-  task: ['today', 'tasks', 'offer'],
+  task: ['today', 'tasks', 'offer', 'reviews'],
   close: ['today', 'tasks', 'goals', 'reviews'],
+  goal: ['goals'],
+  settings: ['workspace', 'today', 'cash', 'result', 'accounts'],
+  routine: ['routines', 'today'],
   backup: ['today', 'workspace'],
 };
 

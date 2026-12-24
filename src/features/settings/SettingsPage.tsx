@@ -1,16 +1,32 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Field';
+import { Loaded } from '@/components/ui/Loaded';
 import { PageTitle, SectionTitle, Sheet } from '@/components/ui/Sheet';
 import { isLegible, saveLegible } from '@/lib/legible';
+import { workspaceQuery } from '@/lib/queries';
 import { signOut } from '@/lib/session';
+import { DataSection } from './DataSection';
+import { Limits, Money, Operation } from './Preferences';
+import { Routines } from './Routines';
 
-/** Por enquanto, só aparência e sair. As outras seções chegam no Bloco 4. */
 export function SettingsPage() {
   const [legible, setLegible] = useState(isLegible);
+  const workspace = useQuery(workspaceQuery);
   return (
     <Sheet>
-      <PageTitle>Ajustes</PageTitle>
+      <PageTitle aside="Cada campo salva sozinho quando você sai dele.">Ajustes</PageTitle>
+      <Loaded query={workspace} rows={6}>
+        {(data) => (
+          <>
+            <Operation workspace={data} />
+            <Money workspace={data} />
+            <Limits workspace={data} />
+          </>
+        )}
+      </Loaded>
+      <Routines />
       <section className="flex flex-col items-start gap-2">
         <SectionTitle>Aparência</SectionTitle>
         <Checkbox
@@ -22,6 +38,7 @@ export function SettingsPage() {
           }}
         />
       </section>
+      <DataSection />
       <div>
         <Button onClick={() => void signOut()}>Sair</Button>
       </div>

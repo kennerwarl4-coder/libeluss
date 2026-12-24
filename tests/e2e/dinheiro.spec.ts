@@ -175,3 +175,18 @@ test('colar os números e dar o veredito', async ({ page }) => {
   await expect(verdict).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Rodadas anteriores' })).toBeVisible();
 });
+
+test('sem internet, os números digitados ficam na tela e salvam depois', async ({ page }) => {
+  await enter(page);
+  await openTest(page, dayBefore(3));
+  const dialog = await numbers(page, dayBefore(1), { orders: '3', gross: '44,70', media: '30' });
+  await page.route('**/rpc/save_metrics', (route) => route.abort());
+  await dialog.getByRole('button', { name: 'Salvar números' }).click();
+  await expect(dialog.getByText('Não salvou. Tentar de novo')).toBeVisible();
+  await expect(dialog.getByLabel('Vendas')).toHaveValue('3');
+  await expect(dialog.getByLabel('Mídia')).toHaveValue('30');
+  await page.unroute('**/rpc/save_metrics');
+  await dialog.getByRole('button', { name: 'Salvar números' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('cell', { name: '44,70' }).first()).toBeVisible();
+});

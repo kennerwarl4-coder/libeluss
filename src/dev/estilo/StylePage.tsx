@@ -29,10 +29,10 @@ export function StylePage() {
   );
 
   return (
-    <div className="pb-16 md:pb-0 md:pl-20">
+    <div className="pb-16 md:pb-0 md:pl-24">
       <nav
         aria-label="Exemplo da barra lateral"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-paper-side md:inset-y-0 md:right-auto md:w-20 md:flex-col md:border-t-0 md:border-r md:py-4"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-paper-side md:inset-y-0 md:right-auto md:w-24 md:flex-col md:border-t-0 md:border-r md:py-4"
       >
         {before.map(item)}
         <AnnotateButton onClick={() => notify('Aqui abrem as ações rápidas')} />

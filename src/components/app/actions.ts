@@ -13,6 +13,7 @@ export const places = [
   { key: '1', label: 'Hoje', to: '/hoje' },
   { key: '2', label: 'Ofertas', to: '/ofertas' },
   { key: '3', label: 'Finanças', to: '/financas' },
+  { key: '4', label: 'Planejamento', to: '/planejamento' },
 ] as const;
 
 /** O que uma tecla pede. null quando a pessoa está digitando ou há algo aberto por cima. */

@@ -4,13 +4,14 @@ import { Link } from 'react-router';
 import { DailyNumbers } from '@/components/app/DailyNumbers';
 import { Icon } from '@/components/app/Icon';
 import { PageTitle, Sheet } from '@/components/ui/Sheet';
-import { formatLong, hourNow } from '@/lib/date';
+import { formatLong, hourNow, weekdayOf } from '@/lib/date';
 import { formatMoney } from '@/lib/money';
 import { todayQuery } from '@/lib/queries';
 import type { Today } from '@/lib/today';
 import { Alerts } from './Alerts';
 import { Chores } from './Chores';
 import { Closing } from './Closing';
+import { WeekReminder } from './WeekReminder';
 import { Deliveries } from './Deliveries';
 import { YesterdayNumbers } from './YesterdayNumbers';
 
@@ -31,6 +32,7 @@ function Day({ today }: { today: Today }) {
           <Icon name="ajustes" />
         </Link>
       </div>
+      {weekdayOf(today.day) === 'Domingo' && <WeekReminder day={today.day} />}
       {late && closing}
       <OffersStrip today={today} />
       <Situation today={today} />

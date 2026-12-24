@@ -4,7 +4,7 @@ import { searchAll, type DayAnswers } from './rpc-tasks';
 import { supabase } from './supabase';
 import type { PlannedTask } from './today';
 
-const taskColumns = 'id,title,kind,status,planned_for,is_main,offer_id';
+const taskColumns = 'id,title,kind,status,planned_for,is_main,offer_id,completed_on';
 
 /** Entregas e tarefas de um intervalo de dias, sem rotinas nem canceladas. */
 export const tasksQuery = (from: string, to: string) =>
@@ -23,6 +23,20 @@ export const tasksQuery = (from: string, to: string) =>
           .order('created_at'),
       ),
   });
+
+/** O que voltou para a semana e ainda não tem dia. */
+export const looseTasksQuery = queryOptions({
+  queryKey: ['tasks', 'sem-dia'],
+  queryFn: () =>
+    take<PlannedTask[]>(
+      supabase
+        .from('tasks')
+        .select(taskColumns)
+        .is('planned_for', null)
+        .in('status', ['a_fazer', 'fazendo', 'bloqueada'])
+        .order('created_at'),
+    ),
+});
 
 export const dayAnswersQuery = (day: string) =>
   queryOptions({

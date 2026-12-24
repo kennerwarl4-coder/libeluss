@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
 import { askNewPassword, saveNewPassword, signIn, signUp, useRecovering, useSession } from '@/lib/session';
@@ -17,13 +17,15 @@ const MIN = 8;
 export function LoginPage() {
   const session = useSession();
   const recovering = useRecovering();
+  const [params, setParams] = useSearchParams();
+  const restoring = params.has('restaurar');
   const [chosen, setChosen] = useState<Mode>('enter');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
-  if (session && !recovering) return <Navigate to="/" replace />;
+  if (session && !recovering) return <Navigate to={restoring ? '/restaurar' : '/'} replace />;
 
   const mode = recovering ? 'renew' : chosen;
   const text = texts[mode];
@@ -64,6 +66,7 @@ export function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
       <h1 className="text-center text-title">{text.title}</h1>
+      {restoring && <p className="text-center">Entre para escolher o arquivo da cópia.</p>}
       {sent ? (
         <p role="status" className="text-center">
           {sent}
@@ -111,6 +114,15 @@ export function LoginPage() {
             Esqueci a senha
           </Button>
         </div>
+      )}
+      {(mode === 'enter' || mode === 'create') && (
+        <button
+          type="button"
+          onClick={() => setParams(restoring ? {} : { restaurar: '1' }, { replace: true })}
+          className="min-h-11 self-center text-second text-pencil underline underline-offset-4"
+        >
+          {restoring ? 'Entrar sem restaurar' : 'Restaurar uma cópia'}
+        </button>
       )}
       {(mode === 'create' || mode === 'forgot') && (
         <Button kind="quiet" className="self-center" onClick={() => go('enter')}>

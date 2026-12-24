@@ -1,12 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enter } from './entrar';
+import { dayFrom, enter } from './entrar';
 
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bahia' }).format(new Date());
-function dayFrom(count: number) {
-  const date = new Date(`${today()}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + count);
-  return date.toISOString().slice(0, 10);
-}
 const list = (page: Page) => page.getByRole('list', { name: 'Entregas de hoje' });
 
 async function newTask(page: Page, title: string, day?: string) {

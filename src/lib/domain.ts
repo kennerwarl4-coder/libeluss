@@ -159,6 +159,10 @@ export type OfferPatch = Partial<
 
 export type Workspace = {
   id: string;
+  name: string;
+  phase: string;
+  weekly_day_goal: number;
+  closing_hour: number;
   timezone: string;
   ad_tax_bp: number;
   tax_bp: number;

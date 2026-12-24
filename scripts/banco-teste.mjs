@@ -23,10 +23,23 @@ async function createBank() {
   }
   return db;
 }
+const lastUse = new Map();
 const bankOf = (email) => {
+  lastUse.set(email, Date.now());
   if (!banks.has(email)) banks.set(email, createBank());
   return banks.get(email);
 };
+// Os testes automáticos usam e-mails @teste.local. Parados há 1 minuto, saem da memória.
+// Bancos de outros e-mails, usados por pessoas, ficam até o comando ser encerrado.
+setInterval(async () => {
+  for (const [email, used] of lastUse) {
+    if (!email.endsWith('@teste.local') || Date.now() - used < 60_000) continue;
+    const bank = banks.get(email);
+    lastUse.delete(email);
+    banks.delete(email);
+    await (await bank)?.close();
+  }
+}, 5_000).unref();
 
 const name = (text) => {
   if (!/^[a-z_][a-z0-9_]*$/.test(text)) throw new Error(`Nome inválido: ${text}`);

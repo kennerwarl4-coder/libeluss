@@ -1,18 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Dialog } from '@/components/ui/Dialog';
-import { TextField } from '@/components/ui/Field';
 import { MoneyField } from '@/components/ui/MoneyField';
 import type { Cash } from '@/lib/finance';
 import { formatMoney } from '@/lib/money';
 import { notify } from '@/lib/notify';
 import { useAction } from '@/lib/queries';
 import { accountsQuery } from '@/lib/queries-finance';
-import { reconcile, setReserve } from '@/lib/rpc-finance';
+import { reconcile } from '@/lib/rpc-finance';
 
-type Props = { cash: Cash; onClose: () => void };
+type Props = { cash: Pick<Cash, 'bank'>; onClose: () => void; onDone?: () => void };
 
-export function ReconcileDialog({ cash, onClose }: Props) {
+export function ReconcileDialog({ cash, onClose, onDone }: Props) {
   const { data: accounts } = useQuery(accountsQuery);
   const bank = accounts?.find((account) => account.kind === 'banco');
   const [real, setReal] = useState<number | null>(null);
@@ -24,6 +23,7 @@ export function ReconcileDialog({ cash, onClose }: Props) {
     'money',
     (difference) => {
       notify(difference === 0 ? 'O saldo confere' : `Ajuste de ${formatMoney(difference)} gravado`);
+      onDone?.();
       onClose();
     },
   );
@@ -57,44 +57,6 @@ export function ReconcileDialog({ cash, onClose }: Props) {
             : `Diferença de ${formatMoney(difference)}. Ela vira um ajuste identificado em Movimentações.`}
         </p>
       )}
-    </Dialog>
-  );
-}
-
-export function ReserveDialog({ cash, onClose }: Props) {
-  const [amount, setAmount] = useState<number | null>(cash.reserve);
-  const [reason, setReason] = useState('');
-  const [missing, setMissing] = useState(false);
-  const save = useAction(
-    () => setReserve(amount ?? 0, reason.trim()),
-    'money',
-    () => {
-      notify('Reserva alterada');
-      onClose();
-    },
-  );
-  return (
-    <Dialog
-      onClose={onClose}
-      title="Mudar reserva"
-      description="A reserva é o dinheiro que não entra em teste nem em despesa."
-      submit="Salvar"
-      onSubmit={() => {
-        const incomplete = amount === null || !reason.trim();
-        setMissing(incomplete);
-        if (!incomplete) save.run(undefined);
-      }}
-      sending={save.sending}
-      error={save.error?.message}
-      dirty={reason.trim() !== ''}
-    >
-      <MoneyField label="Reserva" value={amount} onChange={setAmount} error={missing && amount === null ? 'Informe o valor.' : null} />
-      <TextField
-        label="Motivo"
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        error={missing && !reason.trim() ? 'Mexer na reserva exige motivo.' : null}
-      />
     </Dialog>
   );
 }

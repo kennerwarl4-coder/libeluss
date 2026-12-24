@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { ReconcileDialog } from '@/components/app/ReconcileDialog';
 import { TransactionDialog } from '@/components/app/TransactionDialog';
 import { Button } from '@/components/ui/Button';
 import { CalcHint } from '@/components/ui/CalcHint';
@@ -14,7 +15,7 @@ import { formatMoney } from '@/lib/money';
 import { offersQuery } from '@/lib/queries';
 import { cashQuery, roundsQuery, txQuery } from '@/lib/queries-finance';
 import { balanceByDay } from './balance';
-import { ReconcileDialog, ReserveDialog } from './CashDialogs';
+import { ReserveDialog } from './ReserveDialog';
 
 type Open = 'reconcile' | 'payout' | 'ads' | 'reserve' | 'other' | null;
 

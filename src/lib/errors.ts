@@ -21,6 +21,10 @@ const constraints: [RegExp, string][] = [
   [/checkout_url|assets_url/, 'O link precisa começar com http:// ou https://'],
   [/amount_cents|budget_cents/, 'Informe um valor maior que zero.'],
   [/max_cpa|est_price|price_cents/, 'Informe um preço maior que zero.'],
+  [/goals_check/, 'A meta precisa de um alvo.'],
+  [/closing_hour/, 'A hora vai de 0 a 23.'],
+  [/weekly_day_goal/, 'A meta de dias vai de 1 a 7.'],
+  [/_bp_check/, 'A porcentagem vai de 0 a 100.'],
   [/offer_items_check/, 'Este tipo de item precisa de preço.'],
 ];
 

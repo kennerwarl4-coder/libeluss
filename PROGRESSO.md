@@ -2,8 +2,8 @@
 
 ## Onde estamos
 
-Blocos 0 e 1 aprovados; em 24/12/2026 o Eduardo autorizou seguir pelos próximos. Blocos 2 (dinheiro) e 3 (hoje): prontos. As 5 migrações estão no Supabase real.
-**Próximo: Bloco 4 (ritmo e proteção).** O cadastro e as gravações no banco real ainda não foram testados: a primeira conta deve ser a do Eduardo.
+Blocos 0 e 1 aprovados; em 24/12/2026 o Eduardo autorizou seguir pelos próximos. Blocos 2 (dinheiro), 3 (hoje) e 4 (ritmo e proteção): código pronto e testado. As 5 migrações estão no Supabase real.
+**Próximo: o Eduardo conferir e autorizar a publicação.** O MVP termina aqui; a fase 2 não começa sem pedido. O cadastro e as gravações no banco real ainda não foram testados: a primeira conta deve ser a do Eduardo.
 
 ## Feito
 
@@ -15,12 +15,23 @@ Blocos 0 e 1 aprovados; em 24/12/2026 o Eduardo autorizou seguir pelos próximos
 - Bloco 1: entrar e sair, moldura, Lista, Esteira, Oportunidades, página da oferta (Resumo, Estratégia, Composição, Produção, Diário), portão, limites, exceções, voltar, pausar, arquivar, descartar, reativar e "anotar".
 - Bloco 2: Números do dia (colar, taxa sugerida, prévia), abrir teste, continuar, veredito, aba Resultados, Finanças (Caixa, Resultado, Movimentações, Testes), conferir saldo e reserva. Os seis critérios de dinheiro da seção 19 são testados na tela em `tests/e2e/dinheiro.spec.ts`; o alerta do dia sem números aparece na oferta e em Resultado, e em Hoje.
 - Bloco 3: tela Hoje (situação, alertas que resolvem, números de ontem, entregas, tarefas, fechamento, preparar amanhã), troca quando o dia já tem 3 entregas, terceiro adiamento, Ctrl + K, atalhos e barra do celular. Hoje abre com uma chamada só ao banco.
+- Bloco 4: Planejamento (semana, metas, marcos, revisões), revisão semanal que congela os números, Ajustes, rotinas, cópia completa, planilhas, restauração e `COMO-USAR.md`.
+
+## Critérios da seção 19
+
+Conferidos por teste automático, no banco de teste: todos os de Dinheiro; todos os de Ofertas; entrega sem prova; revisão semanal pronta e congelada; exportação que volta igual em projeto vazio (o histórico de atividades é comparado só pela quantidade); os cinco testes de interface. Nas 42 regras do banco: outro usuário e visitante sem login não leem nada. Por busca: nenhuma chave secreta no código, no histórico do Git nem nos arquivos de publicação. Por captura: Hoje, oferta, Finanças, Planejamento e Ajustes em 360 e 1440 px.
+
+Não conferidos:
+
+- Os tempos de 5 minutos, 20 segundos e 5 segundos, com uma pessoa usando.
+- "Não consegue criar conta": depende de desligar novos cadastros no Supabase, depois que o Eduardo criar a dele.
+- Lado a lado com as referências: a pasta veio vazia.
+- Cadastro, gravação e restauração no Supabase real.
 
 ## Falta
 
 - Com o Eduardo: criar a conta, desligar novos cadastros, trocar a senha do banco e apagar a chave secreta (as duas foram coladas no chat).
 - Publicar: GitHub privado, Cloudflare Pages com as duas variáveis públicas, e o endereço final em Authentication, URL Configuration, no Supabase. public/_headers já está pronto e testado.
-- Bloco 4 da seção 18 do PROMPT.md.
 
 ## Decisões
 
@@ -44,12 +55,18 @@ Blocos 0 e 1 aprovados; em 24/12/2026 o Eduardo autorizou seguir pelos próximos
 - Conferir saldo tem dois passos: compara e só depois grava o ajuste.
 - O alerta "sem números" abre direto o formulário Números do dia, em vez de só levar o foco ao bloco.
 - As sugestões de entrega só são lidas quando o campo recebe o foco, para Hoje continuar com uma chamada.
+- A cópia é restaurada pela tela de entrada ("Restaurar uma cópia"), porque entrar do jeito normal já cria a operação, e a importação só aceita projeto vazio.
+- A quarta meta no mesmo período é barrada na tela, não no banco.
+- O dia válido mostrado na semana é calculado na tela, com a mesma regra de `valid_days()`.
+- Conferir o saldo e exportar, antes de fechar a semana, são sugeridos e não obrigatórios.
+- As planilhas usam ponto e vírgula e vírgula decimal.
+- A barra lateral tem 96 px, e não 80: com a letra nova, "Planejamento" não cabia.
 
 ## Problemas conhecidos
 
 - Os algarismos da Caveat não têm largura idêntica, como diz o PROMPT.md: variam até 2,5%, ou 0,6 px na tabela. As colunas ficam alinhadas a olho. Na Kalam a variação passa de 6 px.
 - A `Content-Security-Policy` permite estilos embutidos, porque o aviso (sonner) e o Radix precisam deles.
-- O arquivo inicial tem 160 KB comprimidos. Somando os arquivos da própria tela, abrir Ofertas baixa cerca de 200 KB.
+- O arquivo inicial tem 162 KB comprimidos. Somando os arquivos da própria tela, abrir Ofertas baixa cerca de 200 KB.
 - Neste Windows, `npm` pode ser bloqueado no PowerShell. Use `npm.cmd`.
 
 ## Como rodar
