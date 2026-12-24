@@ -2,8 +2,8 @@
 
 ## Onde estamos
 
-Bloco 0 aprovado em 23/12/2026. Bloco 1 (ofertas): telas prontas e testadas **no banco de teste local**.
-**Falta ligar o Supabase real e o Eduardo aprovar a demonstração.** O Bloco 2 não começou.
+Bloco 0 aprovado em 23/12/2026. Bloco 1 (ofertas): pronto. As 5 migrações foram enviadas ao Supabase real em 24/12/2026, com aprovação.
+**Falta o Eduardo criar a conta dele e aprovar a demonstração.** O Bloco 2 não começou.
 
 ## Feito
 
@@ -16,8 +16,8 @@ Bloco 0 aprovado em 23/12/2026. Bloco 1 (ofertas): telas prontas e testadas **no
 
 ## Falta
 
-- Bloco 1, com o Eduardo (seção 16, passos 1 a 5): criar o projeto no Supabase, criar o usuário, ligar, aprovar o envio das migrações, preencher `.env.local`.
-- Depois da ligação: gerar `src/lib/database.types.ts` e trocar os tipos escritos à mão em `src/lib/domain.ts`.
+- Com o Eduardo: criar a conta, desligar novos cadastros, trocar a senha do banco e apagar a chave secreta (as duas foram coladas no chat).
+- Publicar: GitHub privado, Cloudflare Pages com as duas variáveis públicas, e o endereço final em Authentication, URL Configuration, no Supabase. public/_headers já está pronto e testado.
 - Blocos 2 a 4 da seção 18 do PROMPT.md.
 
 ## Decisões
@@ -31,6 +31,9 @@ Bloco 0 aprovado em 23/12/2026. Bloco 1 (ofertas): telas prontas e testadas **no
 - O banco de teste local (`scripts/banco-teste.mjs`) roda as migrações reais e imita só o que o sistema usa do Supabase. Não testa o Supabase de verdade.
 - A barra mostra só telas que existem. A raiz abre Ofertas até a tela Hoje existir, no Bloco 3.
 - "Abrir teste" aparece desligado até o Bloco 2.
+- **Mudança no PROMPT.md 11.1:** a tela de acesso tem "Criar conta" e "Esqueci a senha", a pedido do Eduardo em 24/12/2026. O banco continua aceitando um dono só: a primeira conta que entrar.
+- Gravações entram em uma fila e chegam na ordem. Campos nunca descartam uma escolha feita durante o envio; botões ignoram o segundo clique.
+- src/lib/database.types.ts é gerado do banco real e confere tabelas e colunas. Os tipos de domain.ts continuam, porque trazem os formatos das funções e os rótulos.
 - Itens da composição são editados em um diálogo, não na própria linha.
 - O menu "Mais" usa o DropdownMenu do Radix, que não está na lista de componentes do PROMPT.md.
 - Tempo real e arquivos do supabase-js são trocados por peças vazias no `vite.config.ts`. O sistema não usa os dois, e sem isso o carregamento passava da meta de 180 KB.
@@ -39,8 +42,8 @@ Bloco 0 aprovado em 23/12/2026. Bloco 1 (ofertas): telas prontas e testadas **no
 ## Problemas conhecidos
 
 - Os algarismos da Caveat não têm largura idêntica, como diz o PROMPT.md: variam até 2,5%, ou 0,6 px na tabela. As colunas ficam alinhadas a olho. Na Kalam a variação passa de 6 px.
-- O aviso (sonner) cria estilos ao rodar. Conferir isso ao montar a `Content-Security-Policy` no Bloco 4.
-- O arquivo inicial tem 157 KB comprimidos. Somando os arquivos da própria tela, abrir Ofertas baixa cerca de 200 KB.
+- A `Content-Security-Policy` permite estilos embutidos, porque o aviso (sonner) e o Radix precisam deles.
+- O arquivo inicial tem 160 KB comprimidos. Somando os arquivos da própria tela, abrir Ofertas baixa cerca de 200 KB.
 - Neste Windows, `npm` pode ser bloqueado no PowerShell. Use `npm.cmd`.
 
 ## Como rodar

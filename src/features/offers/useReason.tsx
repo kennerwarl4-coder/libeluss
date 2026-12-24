@@ -31,7 +31,7 @@ export function useReason(offer: Offer) {
   function change(what: string, action: () => Promise<unknown>) {
     apply.reset();
     if (needsReason(offer)) setRequest({ what, action });
-    else apply.run({ what, action });
+    else apply.push({ what, action });
   }
 
   const dialog = request && (

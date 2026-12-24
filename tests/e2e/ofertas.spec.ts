@@ -206,7 +206,10 @@ test('composição, checklist e segredo em link', async ({ page }) => {
 
   await page.getByRole('tab', { name: 'Produção' }).click();
   const check = page.getByRole('checkbox', { name: 'Conferida no celular' });
-  await check.check();
+  const written = page.waitForResponse((reply) => reply.request().method() === 'PATCH' && reply.ok());
+  await check.click();
+  await expect(check).toBeChecked();
+  await written;
   await page.reload();
   await expect(check).toBeChecked();
 

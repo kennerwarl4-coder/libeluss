@@ -27,7 +27,7 @@ export function AssetList({ offer, kinds, title, fieldId, withPrice }: Props) {
   const remove = useAction(
     (asset: Asset) => removeAsset(asset.id),
     'text',
-    (_done, asset) => notify('Link removido', () => restore.run(asset)),
+    (_done, asset) => notify('Link removido', () => restore.push(asset)),
   );
   const rows = offer.assets
     .filter((asset) => kinds.includes(asset.kind))

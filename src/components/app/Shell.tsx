@@ -7,7 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { DayContext } from '@/lib/day';
 import { toAppError } from '@/lib/errors';
 import { todayQuery } from '@/lib/queries';
-import { signOut, useSession } from '@/lib/session';
+import { signOut, useRecovering, useSession } from '@/lib/session';
 import { isConnected } from '@/lib/supabase';
 import { AnnotateButton, SidebarLink } from './SidebarItems';
 
@@ -18,9 +18,10 @@ const QuickActions = lazy(async () => ({ default: (await loadQuickActions()).Qui
 /** Moldura do sistema: confere o acesso, abre o dia e mostra a barra. */
 export function Shell() {
   const session = useSession();
+  const recovering = useRecovering();
   if (!isConnected) return <Notice text="Falta ligar o banco. Preencha o arquivo .env.local e abra de novo." />;
   if (session === undefined) return null;
-  if (session === null) return <Navigate to="/entrar" replace />;
+  if (session === null || recovering) return <Navigate to="/entrar" replace />;
   return <Frame />;
 }
 

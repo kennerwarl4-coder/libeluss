@@ -37,7 +37,7 @@ export function MaxCpa({ offer }: { offer: Offer }) {
             <p className="text-second text-pencil">Estimativa: vendas divididas por igual entre os planos.</p>
           )}
           {net.cents > 0 && net.cents !== max && (
-            <Button onClick={() => save.run(net.cents)}>Usar {formatMoney(net.cents)}</Button>
+            <Button onClick={() => save.push(net.cents)}>Usar {formatMoney(net.cents)}</Button>
           )}
         </div>
       ) : (
@@ -48,7 +48,7 @@ export function MaxCpa({ offer }: { offer: Offer }) {
         id="max_cpa_cents"
         label="CPA máximo"
         value={max}
-        onChange={save.run}
+        onChange={save.push}
         error={save.error?.message}
       />
       {max !== null && workspace && (

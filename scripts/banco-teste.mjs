@@ -1,4 +1,5 @@
 // Banco de teste local: o SQL real no PGlite, respondendo como o Supabase responde.
+// Entra com a senha "teste", ou com a senha escolhida em "Criar conta".
 // Cada e-mail tem um banco próprio, só na memória. Nunca toca na conta real.
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,6 +8,7 @@ import { PGlite } from '@electric-sql/pglite';
 
 const UID = '00000000-0000-0000-0000-000000000001';
 const banks = new Map();
+const passwords = new Map();
 
 async function createBank() {
   const db = new PGlite();
@@ -118,14 +120,23 @@ function session(email) {
 async function answer(request, url, body) {
   if (url.pathname === '/auth/v1/token') {
     if (body.refresh_token) return [200, JSON.stringify(session(body.refresh_token))];
-    if (body.password !== 'teste') return [400, JSON.stringify({ code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' })];
+    if (body.password !== (passwords.get(body.email) ?? 'teste')) return [400, JSON.stringify({ code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' })];
     await bankOf(body.email);
     return [200, JSON.stringify(session(body.email))];
   }
+  if (url.pathname === '/auth/v1/signup') {
+    if (passwords.has(body.email)) return [422, JSON.stringify({ code: 422, error_code: 'user_already_exists', msg: 'User already registered' })];
+    passwords.set(body.email, body.password);
+    // E-mails que começam com "confirmar" imitam o Supabase com confirmação ligada.
+    const fresh = session(body.email);
+    return [200, JSON.stringify(body.email.startsWith('confirmar') ? fresh.user : fresh)];
+  }
+  if (url.pathname === '/auth/v1/recover') return [200, '{}'];
   if (url.pathname === '/auth/v1/logout') return [204, null];
   const token = (request.headers.authorization ?? '').split('.')[1];
   let email = null;
   try { email = JSON.parse(Buffer.from(token, 'base64url').toString()).email ?? null; } catch { /* visitante */ }
+  if (url.pathname === '/auth/v1/user' && request.method === 'PUT' && email) passwords.set(email, body.password);
   if (url.pathname === '/auth/v1/user') return email ? [200, JSON.stringify(session(email).user)] : [401, '{}'];
   const db = await bankOf(email ?? 'visitante');
   const [, , , first, second] = url.pathname.split('/');
@@ -150,7 +161,7 @@ export function startBank(port) {
     const server = createServer(async (request, response) => {
       const headers = {
         'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type, prefer, x-client-info, accept-profile, content-profile, x-supabase-api-version',
-        'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'content-type': 'application/json',
+        'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'content-type': 'application/json',
       };
       if (request.method === 'OPTIONS') return response.writeHead(204, headers).end();
       let raw = '';

@@ -5,6 +5,7 @@ import type { Offer, OfferPatch, ScoreColumn, TextColumn } from '@/lib/domain';
 import { useAction } from '@/lib/queries';
 import { updateOffer } from '@/lib/rpc';
 import { AssetList } from './AssetList';
+import { usePatch } from './usePatch';
 
 const blocks: { column: TextColumn; label: string; rows?: number }[] = [
   { column: 'niche', label: 'Nicho', rows: 1 },
@@ -45,6 +46,7 @@ const criteria: { column: ScoreColumn; label: string; low: string; high: string 
 
 export function StrategyTab({ offer }: { offer: Offer }) {
   const save = useAction((patch: OfferPatch) => updateOffer(offer.id, patch), 'text');
+  const choice = usePatch(offer);
   const text = (column: TextColumn, label: string, rows?: number) => (
     <AutoText
       key={column}
@@ -74,7 +76,7 @@ export function StrategyTab({ offer }: { offer: Offer }) {
           label="Usa personagem, marca, imagem, projeto ou texto de outra pessoa sem licença?"
           // A pergunta é sobre o problema: "sim" reprova o filtro jurídico.
           value={offer.legal_ok === null ? null : !offer.legal_ok}
-          onChange={(uses) => save.run({ legal_ok: !uses })}
+          onChange={(uses) => choice.push({ legal_ok: !uses })}
           hint={offer.legal_ok === false ? 'Filtro jurídico reprovado. A oferta não pode ser selecionada.' : undefined}
         />
         {text('legal_notes', 'Notas do filtro jurídico', 1)}
@@ -82,7 +84,7 @@ export function StrategyTab({ offer }: { offer: Offer }) {
           id="feasible_ok"
           label="Dá para produzir em até 10 dias, sem custo acima do disponível para testes?"
           value={offer.feasible_ok}
-          onChange={(ok) => save.run({ feasible_ok: ok })}
+          onChange={(ok) => choice.push({ feasible_ok: ok })}
         />
         {criteria.map(({ column, label, low, high }) => (
           <SelectField
@@ -90,7 +92,7 @@ export function StrategyTab({ offer }: { offer: Offer }) {
             id={column}
             label={label}
             value={offer[column] === null ? undefined : String(offer[column])}
-            onChange={(value) => save.run({ [column]: Number(value) })}
+            onChange={(value) => choice.push({ [column]: Number(value) })}
             options={[
               { value: '0', label: `0: ${low}` },
               { value: '1', label: '1' },
@@ -103,7 +105,7 @@ export function StrategyTab({ offer }: { offer: Offer }) {
         <p>{offer.score === null ? 'A nota aparece quando os cinco critérios estiverem preenchidos.' : `Nota: ${Math.round(offer.score)} de 100`}</p>
         <p className="text-second text-pencil">A nota organiza a fila. Não prevê venda.</p>
         <p role="alert" className="text-red empty:hidden">
-          {save.error?.message}
+          {choice.error?.message}
         </p>
       </section>
     </div>

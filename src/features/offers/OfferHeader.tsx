@@ -119,7 +119,7 @@ function Blocker({ offer }: { offer: Offer }) {
   const save = useAction((blocker: string | null) => updateOffer(offer.id, { blocker }), 'text');
   const commit = () => {
     const next = text.trim() || null;
-    if (next !== offer.blocker) save.run(next);
+    if (next !== offer.blocker) save.push(next);
   };
   return (
     <TextField

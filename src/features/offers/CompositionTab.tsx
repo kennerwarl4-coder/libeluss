@@ -23,7 +23,7 @@ export function CompositionTab({ offer }: { offer: Offer }) {
   const remove = (item: Item) =>
     change(`${item.name} removido`, async () => {
       await removeItem(item.id);
-      notify(`${item.name} removido`, () => restore.run(item));
+      notify(`${item.name} removido`, () => restore.push(item));
     });
 
   return (

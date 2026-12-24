@@ -113,7 +113,14 @@ const affected = {
   text: ['offers', 'offer', 'gate'],
 };
 
-/** Ação com bloqueio de envio duplo e erro já traduzido. run devolve false quando falha. */
+// O que mudou e ainda não foi relido. Só relê depois da última gravação da fila,
+// para uma resposta antiga não apagar da tela o que acabou de ser escolhido.
+const stale = new Set<string>();
+
+/**
+ * Gravação com erro já traduzido. Todas entram em uma fila só e chegam ao banco na ordem.
+ * run ignora o segundo clique enquanto envia (botões). push nunca descarta (campos).
+ */
 export function useAction<Input, Output>(
   action: (input: Input) => Promise<Output>,
   group: keyof typeof affected,
@@ -122,15 +129,22 @@ export function useAction<Input, Output>(
   const client = useQueryClient();
   const mutation = useMutation<Output, AppError, Input>({
     mutationFn: action,
+    scope: { id: 'escrita' },
     onSuccess: (output, input) => {
-      for (const key of affected[group]) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of affected[group]) stale.add(key);
       onDone?.(output, input);
+    },
+    onSettled: () => {
+      if (client.isMutating() > 1) return;
+      for (const key of stale) void client.invalidateQueries({ queryKey: [key] });
+      stale.clear();
     },
   });
   return {
     run: (input: Input) => {
       if (!mutation.isPending) mutation.mutate(input);
     },
+    push: (input: Input) => mutation.mutate(input),
     runAsync: mutation.mutateAsync,
     sending: mutation.isPending,
     error: mutation.error,

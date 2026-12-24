@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { controlClass } from '@/components/ui/control';
@@ -7,8 +6,9 @@ import { SelectField } from '@/components/ui/SelectField';
 import { SectionTitle } from '@/components/ui/Sheet';
 import { fronts, options, type Check, type Front, type Offer } from '@/lib/domain';
 import { useAction } from '@/lib/queries';
-import { addCheck, updateCheck } from '@/lib/rpc';
+import { addCheck } from '@/lib/rpc';
 import { AssetList } from './AssetList';
+import { useCheckPatch } from './usePatch';
 
 const side: Front[] = ['produto', 'pagina', 'criativos', 'infraestrutura'];
 
@@ -62,7 +62,7 @@ function FrontList({ offer, front, hidden }: { offer: Offer; front: Front; hidde
       </p>
       <ul className="mt-2 border-t">
         {checks.map((check) => (
-          <CheckRow key={check.id} check={check} />
+          <CheckRow key={check.id} offer={offer} check={check} />
         ))}
       </ul>
       <form
@@ -92,34 +92,11 @@ function FrontList({ offer, front, hidden }: { offer: Offer; front: Front; hidde
   );
 }
 
-function CheckRow({ check }: { check: Check }) {
-  const client = useQueryClient();
+function CheckRow({ offer, check }: { offer: Offer; check: Check }) {
   const [proof, setProof] = useState(check.proof ?? '');
-  const save = useAction((patch: Partial<Check>) => updateCheck(check.id, patch), 'text');
-
-  /** Marca na hora; se o banco recusar, volta ao que era. */
-  async function toggle(done: boolean) {
-    const done_at = done ? new Date().toISOString() : null;
-    await client.cancelQueries({ queryKey: ['offer'] });
-    const before = client.getQueriesData<Offer>({ queryKey: ['offer'] });
-    client.setQueriesData<Offer>({ queryKey: ['offer'] }, (offer) =>
-      // O histórico da oferta usa a mesma família de chaves e é uma lista, sem checklist.
-      offer && 'checklist_items' in offer
-        ? {
-            ...offer,
-            checklist_items: offer.checklist_items.map((item) => (item.id === check.id ? { ...item, done_at } : item)),
-          }
-        : offer,
-    );
-    try {
-      await save.runAsync({ done_at });
-    } catch {
-      for (const [key, data] of before) client.setQueryData(key, data);
-    }
-  }
-
+  const save = useCheckPatch(offer, check);
   const commitProof = () => {
-    if ((proof.trim() || null) !== check.proof) save.run({ proof: proof.trim() || null });
+    if ((proof.trim() || null) !== check.proof) save.push({ proof: proof.trim() || null });
   };
 
   return (
@@ -132,7 +109,7 @@ function CheckRow({ check }: { check: Check }) {
           </>
         }
         checked={check.done_at !== null}
-        onChange={(event) => void toggle(event.target.checked)}
+        onChange={(event) => save.push({ done_at: event.target.checked ? new Date().toISOString() : null })}
       />
       {check.done_at && (
         <input
@@ -148,7 +125,7 @@ function CheckRow({ check }: { check: Check }) {
       {!check.essential && !check.done_at && (
         <button
           type="button"
-          onClick={() => save.run({ essential: true })}
+          onClick={() => save.push({ essential: true })}
           className="block min-h-11 text-second text-pencil underline underline-offset-4"
         >
           Tornar essencial

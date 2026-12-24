@@ -15,7 +15,7 @@ export function NextAction({ offer }: { offer: OfferRow }) {
   function commit() {
     const patch = { next_action: shownText.trim() || null, next_action_due: shownDue || null };
     if (patch.next_action === offer.next_action && patch.next_action_due === offer.next_action_due) return;
-    save.run(patch);
+    save.push(patch);
   }
 
   return (
