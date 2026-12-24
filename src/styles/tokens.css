@@ -14,9 +14,9 @@
   --green: #1d7a58; /* positivo, concluído */
   --amber: #8a5a00; /* atenção */
 
-  --hand: 'Kalam', 'Segoe Print', cursive;
+  --hand: 'Delius', 'Segoe Print', cursive;
   --figures: 'Caveat', 'Segoe Print', cursive;
-  --weight: 300;
+  --weight: 400;
 }
 
 /* Modo legível: fonte do sistema, texto secundário mais escuro e papel sem pauta. */
@@ -61,9 +61,9 @@
   --text-section--line-height: 28px;
   --text-body: 16px;
   --text-body--line-height: 24px;
-  --text-second: 14px;
+  --text-second: 15px;
   --text-second--line-height: 20px;
-  --text-min: 13px;
+  --text-min: 14px;
   --text-min--line-height: 20px;
   --text-stat: 24px;
   --text-stat--line-height: 32px;

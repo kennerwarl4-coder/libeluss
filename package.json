@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",
-    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/delius": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
     "radix-ui": "^1.9.1",

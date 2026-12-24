@@ -1,5 +1,4 @@
-import '@fontsource/kalam/latin-300.css';
-import '@fontsource/kalam/latin-400.css';
+import '@fontsource/delius/latin-400.css';
 import '@fontsource/caveat/latin-600.css';
 import './styles/tokens.css';
 import { QueryClientProvider } from '@tanstack/react-query';
