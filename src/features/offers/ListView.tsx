@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
+import { NextAction } from '@/components/app/NextAction';
 import { Empty } from '@/components/ui/Feedback';
 import { SelectField } from '@/components/ui/SelectField';
 import { Amount, Table, type Column } from '@/components/ui/Table';
@@ -7,7 +8,6 @@ import { useDay, useDaysSince } from '@/lib/day';
 import { countDays, formatDay } from '@/lib/date';
 import { options, priorityLabel, stageLabel, stages, statusLabel, type OfferRow, type Status } from '@/lib/domain';
 import { reasonsQuery, recentResultQuery } from '@/lib/queries';
-import { NextAction } from './NextAction';
 
 const ALL = 'todas';
 const all = { value: ALL, label: 'Todas' };

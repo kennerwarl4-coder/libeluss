@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { DailyNumbers } from '@/components/app/DailyNumbers';
+import { NextAction } from '@/components/app/NextAction';
 import { Button } from '@/components/ui/Button';
 import { CalcHint } from '@/components/ui/CalcHint';
 import { Dialog } from '@/components/ui/Dialog';
@@ -17,7 +19,6 @@ import { resultQuery, useAction } from '@/lib/queries';
 import { roundsQuery } from '@/lib/queries-finance';
 import { updateOffer } from '@/lib/rpc';
 import { GateDialog } from './GateDialog';
-import { NextAction } from './NextAction';
 import { OpenTestDialog } from './OpenTestDialog';
 import { BackDialog, StatusDialog } from './StatusDialog';
 import { VerdictDialog } from './VerdictDialog';
@@ -40,13 +41,23 @@ type Open = { kind: 'gate' | 'back' | 'edit' | 'test' | 'verdict' | 'numbers' } 
 export function OfferHeader({ offer }: { offer: Offer }) {
   const day = useDay();
   const daysSince = useDaysSince();
-  const [open, setOpen] = useState<Open | null>(null);
-  const close = () => setOpen(null);
+  const [chosen, setOpen] = useState<Open | null>(null);
+  const [params, setParams] = useSearchParams();
   const to = nextStage(offer.stage);
   const active = offer.status === 'ativa';
   const tested = reached(offer.stage, 'pronta');
   const rounds = useQuery({ ...roundsQuery(offer.id), enabled: tested });
   const round = openRound(rounds.data);
+  // O alerta de Hoje chega com o veredito já aberto.
+  const asked = params.has('veredito');
+  const open: Open | null = chosen ?? (asked && active && round ? { kind: 'verdict' } : null);
+  function close() {
+    setOpen(null);
+    if (!asked) return;
+    const next = new URLSearchParams(params);
+    next.delete('veredito');
+    setParams(next, { replace: true });
+  }
   const action = ((): { label: string; kind: Open['kind'] } => {
     if (to) return { label: mainAction[offer.stage], kind: 'gate' };
     if (offer.stage === 'validada') return { label: mainAction.validada, kind: 'numbers' };

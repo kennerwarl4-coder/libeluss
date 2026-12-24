@@ -2,8 +2,10 @@ import { QueryClient, queryOptions, useMutation, useQueryClient } from '@tanstac
 import { addDays } from './date';
 import type { LogEntry, Offer, OfferRow, Stage, Workspace } from './domain';
 import { AppError, toAppError } from './errors';
-import { bootstrap, gate, openDay, resultBetween, take } from './rpc';
+import { bootstrap, gate, resultBetween, take } from './rpc';
+import { getToday, openDay } from './rpc-tasks';
 import { supabase } from './supabase';
+import type { Today } from './today';
 
 const MINUTE = 60_000;
 
@@ -31,10 +33,18 @@ const offerColumns = [
   'tasks(id,title,kind,status,planned_for)',
 ].join(',');
 
-/** Abre o dia. No primeiro acesso ainda não há operação: cria tudo e abre de novo. */
+/**
+ * Abre o dia. Depois só atualiza, a não ser que o dia tenha virado com a tela aberta.
+ * No primeiro acesso ainda não há operação: cria tudo e abre de novo.
+ */
 export const todayQuery = queryOptions({
   queryKey: ['today'],
-  queryFn: async () => {
+  queryFn: async ({ client }): Promise<Today> => {
+    const shown = client.getQueryData<Today>(['today']);
+    if (shown) {
+      const fresh = await getToday();
+      if (fresh.day === shown.day) return fresh;
+    }
     try {
       return await openDay();
     } catch (error) {
@@ -114,6 +124,9 @@ const affected = {
   metrics: ['today', 'offers', 'offer', 'rounds', 'metrics', 'cash', 'result', 'goals'],
   test: ['today', 'offers', 'offer', 'gate', 'rounds', 'cash', 'goals', 'workspace'],
   money: ['today', 'cash', 'result', 'tx', 'goals', 'workspace', 'accounts'],
+  task: ['today', 'tasks', 'offer'],
+  close: ['today', 'tasks', 'goals', 'reviews'],
+  backup: ['today', 'workspace'],
 };
 
 // O que mudou e ainda não foi relido. Só relê depois da última gravação da fila,

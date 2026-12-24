@@ -15,7 +15,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-30 min-w-48 rounded-sheet border border-ink bg-paper"
+          className="z-50 min-w-48 rounded-sheet border border-ink bg-paper"
         >
           {items.map((item) => (
             <DropdownMenu.Item

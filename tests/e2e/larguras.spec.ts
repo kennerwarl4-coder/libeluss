@@ -6,6 +6,7 @@ for (const width of [360, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await enter(page);
     const paths = [
+      '/hoje',
       '/ofertas', '/ofertas?ver=esteira', '/ofertas?ver=oportunidades', '/ofertas/LT-001', '/ofertas/LT-001?aba=estrategia',
       '/ofertas/LT-001?aba=composicao', '/ofertas/LT-001?aba=producao', '/ofertas/LT-001?aba=diario', '/ofertas/LT-001?aba=resultados',
       '/financas', '/financas?ver=resultado', '/financas?ver=movimentacoes', '/financas?ver=testes', '/ajustes',

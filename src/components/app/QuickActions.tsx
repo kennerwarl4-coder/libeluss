@@ -9,12 +9,16 @@ import { codeOf, noteKinds, options, type NoteKind } from '@/lib/domain';
 import { notify } from '@/lib/notify';
 import { offersQuery, useAction } from '@/lib/queries';
 import { addNote, createIdea } from '@/lib/rpc';
+import { actions, type ActionId } from './actions';
 
 const NONE = 'nenhuma';
+const others = actions.filter(({ id }) => id !== 'idea' && id !== 'note');
+
+type Props = { start?: 'idea' | 'note'; onOpen: (next: ActionId) => void; onClose: () => void };
 
 /** Ações rápidas do botão "anotar". Dentro de uma oferta, a anotação já vem ligada a ela. */
-export function QuickActions({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'idea' | 'note'>('idea');
+export function QuickActions({ start = 'idea', onOpen, onClose }: Props) {
+  const [tab, setTab] = useState<'idea' | 'note'>(start);
   const [name, setName] = useState('');
   const [problem, setProblem] = useState('');
   const [kind, setKind] = useState<NoteKind>('decisao');
@@ -114,6 +118,13 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
           },
         ]}
       />
+      <div className="flex flex-wrap gap-x-5 border-t pt-2 text-second">
+        {others.map(({ id, label }) => (
+          <button key={id} type="button" onClick={() => onOpen(id)} className="min-h-11 text-pencil underline underline-offset-4 hov:bg-paper-mark">
+            {label}
+          </button>
+        ))}
+      </div>
     </Dialog>
   );
 }

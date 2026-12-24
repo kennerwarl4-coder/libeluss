@@ -1,7 +1,7 @@
 // Toda escrita passa por aqui. As ações sensíveis são funções do banco; o resto são os
 // campos simples que o banco permite gravar direto. Cada bloco acrescenta as suas ações.
 import type { Database } from './database.types';
-import type { Asset, Check, GateItem, Item, Note, OfferPatch, Stage, Status, Today } from './domain';
+import type { Asset, Check, GateItem, Item, Note, OfferPatch, Stage, Status } from './domain';
 import type { Result } from './finance';
 import { toAppError } from './errors';
 import { supabase } from './supabase';
@@ -24,7 +24,6 @@ type Action = keyof Database['public']['Functions'];
 export const call = <T>(name: Action, args?: Record<string, unknown>) => take<T>(supabase.rpc(name, args as never));
 
 export const bootstrap = () => call<string>('bootstrap');
-export const openDay = () => call<Today>('open_day');
 export const createIdea = (name: string, problem: string | null = null) =>
   call<string>('create_idea', { p_name: name, p_problem: problem });
 export const gate = (offer: string, to: Stage) => call<GateItem[]>('gate', { p_offer: offer, p_to: to });

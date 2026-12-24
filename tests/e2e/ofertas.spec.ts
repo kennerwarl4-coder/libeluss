@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enter } from './entrar';
+import { enter as enterToday } from './entrar';
+
+async function enter(page: Page) {
+  await enterToday(page);
+  await page.goto('/ofertas');
+  await expect(page.getByRole('heading', { name: 'Ofertas' })).toBeVisible();
+}
 
 async function choose(page: Page, label: string | RegExp, option: string | RegExp) {
   await page.getByLabel(label).click();

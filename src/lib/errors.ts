@@ -39,6 +39,7 @@ export function toAppError(error: unknown): AppError {
   const raw = (typeof error === 'object' && error !== null ? error : {}) as Raw;
   if (raw.code === 'P0001' && raw.hint) return new AppError(raw.message ?? NETWORK, raw.hint, parseDetails(raw.details));
   if (raw.code === 'PGRST116') return new AppError('Oferta não encontrada.', 'NAO_ENCONTRADA');
+  if (raw.code === '23505' && /one_main_per_day/.test(raw.message ?? '')) return new AppError('Este dia já tem uma entrega principal.', 'PRINCIPAL');
   if (raw.code === '23514') {
     const known = constraints.find(([pattern]) => pattern.test(raw.message ?? ''));
     return new AppError(known?.[1] ?? 'Um dos valores não é aceito. Confira e tente de novo.', 'VALOR');

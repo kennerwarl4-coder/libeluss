@@ -18,8 +18,11 @@ export const router = createBrowserRouter([
       {
         Component: Shell,
         children: [
-          // A raiz passa a abrir /hoje quando a tela Hoje existir, no Bloco 3.
-          { path: '/', loader: () => redirect('/ofertas') },
+          { path: '/', loader: () => redirect('/hoje') },
+          {
+            path: '/hoje',
+            lazy: async () => ({ Component: (await import('./features/today/TodayPage')).TodayPage }),
+          },
           {
             path: '/ofertas',
             lazy: async () => ({ Component: (await import('./features/offers/OffersPage')).OffersPage }),

@@ -174,7 +174,6 @@ export type Workspace = {
   wip_prove: number;
 };
 export type GateItem = { item: string; ok: boolean; locked: boolean };
-export type Today = { day: string };
 export type LogEntry = { id: number; entity: string; action: string; changes: Record<string, unknown>; at: string };
 
 export const codeOf = (offer: Pick<OfferRow, 'lt_code' | 'op_code'>) => offer.lt_code ?? offer.op_code;
