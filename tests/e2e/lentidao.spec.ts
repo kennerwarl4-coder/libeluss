@@ -3,6 +3,7 @@ import { enter } from './entrar';
 
 // A internet de verdade demora. Escolhas seguidas não podem se perder nem piscar.
 test('com rede lenta, escolhas e marcações seguidas são todas gravadas', async ({ page }) => {
+  test.setTimeout(60_000);
   await enter(page);
   await page.goto('/ofertas/OP-004?aba=estrategia');
   await expect(page.locator('#s_demand')).toBeVisible();

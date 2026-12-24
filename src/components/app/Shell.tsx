@@ -64,6 +64,7 @@ function Frame() {
         >
           <SidebarLink icon="ofertas" label="Ofertas" to="/ofertas" />
           <AnnotateButton onClick={() => setAnnotating(true)} disabled={!today.data} />
+          <SidebarLink icon="financas" label="Finanças" to="/financas" />
           <div className="flex flex-auto md:mt-auto md:flex-none">
             <SidebarLink icon="ajustes" label="Ajustes" to="/ajustes" />
           </div>

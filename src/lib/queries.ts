@@ -52,7 +52,7 @@ export const workspaceQuery = queryOptions({
     take<Workspace>(
       supabase
         .from('workspaces')
-        .select('id,timezone,ad_tax_bp,fee_per_order_cents,wip_research,wip_selected,wip_build,wip_ready,wip_prove')
+        .select('id,timezone,ad_tax_bp,tax_bp,fee_per_order_cents,reserve_cents,test_budget_cents,test_pool_cents,test_pool_since,wip_research,wip_selected,wip_build,wip_ready,wip_prove')
         .single(),
     ),
 });
@@ -111,6 +111,9 @@ export const logQuery = (offer: string) =>
 const affected = {
   offer: ['today', 'offers', 'offer', 'gate'],
   text: ['offers', 'offer', 'gate'],
+  metrics: ['today', 'offers', 'offer', 'rounds', 'metrics', 'cash', 'result', 'goals'],
+  test: ['today', 'offers', 'offer', 'gate', 'rounds', 'cash', 'goals', 'workspace'],
+  money: ['today', 'cash', 'result', 'tx', 'goals', 'workspace', 'accounts'],
 };
 
 // O que mudou e ainda não foi relido. Só relê depois da última gravação da fila,

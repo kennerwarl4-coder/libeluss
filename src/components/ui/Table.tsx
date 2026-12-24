@@ -37,17 +37,21 @@ export function Table<T>({ caption, columns, rows, rowKey }: Props<T>) {
             key={rowKey(row)}
             className="block border-b py-2 transition-colors hov:bg-paper-mark md:table-row md:py-0"
           >
-            {columns.map((column) => (
+            {columns.map((column) => {
+              const content = column.cell(row);
+              const empty = content === '' || content === null;
+              return (
               <td
                 key={column.key}
-                className={`flex items-baseline justify-between gap-4 px-3 py-1 md:table-cell md:h-10 md:py-2 md:align-baseline ${align(column)}`}
+                className={`${empty ? 'hidden' : 'flex'} items-baseline justify-between gap-4 px-3 py-1 md:table-cell md:h-10 md:py-2 md:align-baseline ${align(column)}`}
               >
                 <span aria-hidden className="text-second text-pencil md:hidden">
                   {column.label}
                 </span>
-                {column.cell(row)}
+                {content}
               </td>
-            ))}
+              );
+            })}
           </tr>
         ))}
       </tbody>

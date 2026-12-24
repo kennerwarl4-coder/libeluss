@@ -27,4 +27,8 @@ export function formatDay(day: string, today: string): string {
   return `${date} ${months[(month ?? 1) - 1]} ${year}`;
 }
 
+/** 23/12, para gráficos e listas curtas. */
+export const formatShort = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+export const startOfMonth = (day: string) => `${day.slice(0, 8)}01`;
+
 export const countDays = (amount: number) => (amount === 1 ? '1 dia' : `${amount} dias`);

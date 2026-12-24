@@ -7,8 +7,11 @@ import { SectionTitle } from '@/components/ui/Sheet';
 import { useDay } from '@/lib/day';
 import { formatDay } from '@/lib/date';
 import { codeOf, nextStage, stageLabel, type Note, type NoteKind, type Offer, type Stage } from '@/lib/domain';
+import { openRound, suggestionText } from '@/lib/finance';
 import { gateQuery } from '@/lib/queries';
+import { roundsQuery } from '@/lib/queries-finance';
 import { gateLink } from './gateLinks';
+import { RoundMeters } from './ResultsTab';
 
 const open = ['a_fazer', 'fazendo', 'bloqueada'];
 const newest = (notes: Note[], kind: NoteKind) =>
@@ -23,7 +26,7 @@ export function SummaryTab({ offer }: { offer: Offer }) {
       {to ? (
         <Missing offer={offer} to={to} />
       ) : (
-        <p>Daqui em diante a etapa muda por teste e veredito, nunca por escolha direta.</p>
+        <TestSummary offer={offer} />
       )}
       <section className="flex flex-col gap-3">
         <SectionTitle>Entregas e tarefas abertas</SectionTitle>
@@ -47,6 +50,19 @@ export function SummaryTab({ offer }: { offer: Offer }) {
         <Latest title="Último aprendizado" note={newest(offer.notes, 'aprendizado')} />
       </div>
     </div>
+  );
+}
+
+function TestSummary({ offer }: { offer: Offer }) {
+  const rounds = useQuery(roundsQuery(offer.id));
+  const round = openRound(rounds.data);
+  if (!round) return <p>Daqui em diante a etapa muda por teste e veredito, nunca por escolha direta.</p>;
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionTitle>Teste em andamento</SectionTitle>
+      <p>{suggestionText[round.suggestion]}</p>
+      <RoundMeters round={round} />
+    </section>
   );
 }
 

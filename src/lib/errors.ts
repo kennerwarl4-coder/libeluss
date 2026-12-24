@@ -19,6 +19,7 @@ export class AppError extends Error {
 const constraints: [RegExp, string][] = [
   [/guarantee_days/, 'O consumidor tem 7 dias para desistir em compra online. Use 7 ou mais.'],
   [/checkout_url|assets_url/, 'O link precisa começar com http:// ou https://'],
+  [/amount_cents|budget_cents/, 'Informe um valor maior que zero.'],
   [/max_cpa|est_price|price_cents/, 'Informe um preço maior que zero.'],
   [/offer_items_check/, 'Este tipo de item precisa de preço.'],
 ];

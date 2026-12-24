@@ -15,10 +15,12 @@ type Props = {
   error?: string | null;
   /** Há texto digitado: fechar pergunta antes. */
   dirty?: boolean;
+  /** Para formulários em linha, como Números do dia. */
+  wide?: boolean;
 };
 
 /** Diálogo com formulário. Monte só enquanto estiver aberto. Ctrl + Enter salva. */
-export function Dialog({ onClose, title, description, children, submit, onSubmit, sending, error, dirty }: Props) {
+export function Dialog({ onClose, title, description, children, submit, onSubmit, sending, error, dirty, wide }: Props) {
   // O Radix só devolve o foco a um Trigger próprio; aqui o diálogo pode abrir de qualquer lugar.
   const opener = useRef<Element | null>(null);
   const [asking, setAsking] = useState(false);
@@ -36,7 +38,7 @@ export function Dialog({ onClose, title, description, children, submit, onSubmit
               event.preventDefault();
               if (opener.current instanceof HTMLElement) opener.current.focus();
             }}
-            className="w-full max-w-lg rounded-sheet border bg-paper p-6 outline-none"
+            className={`w-full rounded-sheet border bg-paper p-4 outline-none sm:p-6 ${wide ? 'max-w-4xl' : 'max-w-lg'}`}
           >
             <form
               noValidate

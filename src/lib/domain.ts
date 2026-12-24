@@ -161,7 +161,12 @@ export type Workspace = {
   id: string;
   timezone: string;
   ad_tax_bp: number;
+  tax_bp: number;
   fee_per_order_cents: number;
+  reserve_cents: number;
+  test_budget_cents: number;
+  test_pool_cents: number;
+  test_pool_since: string;
   wip_research: number;
   wip_selected: number;
   wip_build: number;
@@ -169,8 +174,6 @@ export type Workspace = {
   wip_prove: number;
 };
 export type GateItem = { item: string; ok: boolean; locked: boolean };
-export type OfferResult = { id: string; orders: number | null; net: number | null; contribution: number };
-export type Result = { has_data: boolean; offers: OfferResult[] };
 export type Today = { day: string };
 export type LogEntry = { id: number; entity: string; action: string; changes: Record<string, unknown>; at: string };
 

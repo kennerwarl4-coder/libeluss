@@ -11,10 +11,11 @@ import { CompositionTab } from './CompositionTab';
 import { DiaryTab } from './DiaryTab';
 import { OfferHeader } from './OfferHeader';
 import { ProductionTab } from './ProductionTab';
+import { ResultsTab } from './ResultsTab';
 import { StrategyTab } from './StrategyTab';
 import { SummaryTab } from './SummaryTab';
 
-const tabs = ['resumo', 'estrategia', 'composicao', 'producao', 'diario'] as const;
+const tabs = ['resumo', 'estrategia', 'composicao', 'producao', 'resultados', 'diario'] as const;
 type Tab = (typeof tabs)[number];
 
 export function OfferPage() {
@@ -70,6 +71,7 @@ function OfferView({ offer }: { offer: Offer }) {
           { value: 'estrategia', label: 'Estratégia', content: <StrategyTab offer={offer} /> },
           { value: 'composicao', label: 'Composição', content: <CompositionTab offer={offer} /> },
           { value: 'producao', label: 'Produção', content: <ProductionTab offer={offer} /> },
+          { value: 'resultados', label: 'Resultados', content: <ResultsTab offer={offer} /> },
           { value: 'diario', label: 'Diário', content: <DiaryTab offer={offer} /> },
         ]}
       />

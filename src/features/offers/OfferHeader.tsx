@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { DailyNumbers } from '@/components/app/DailyNumbers';
 import { Button } from '@/components/ui/Button';
 import { CalcHint } from '@/components/ui/CalcHint';
 import { Dialog } from '@/components/ui/Dialog';
@@ -9,13 +10,17 @@ import { Menu, type MenuItem } from '@/components/ui/Menu';
 import { SelectField } from '@/components/ui/SelectField';
 import { useDay, useDaysSince } from '@/lib/day';
 import { countDays, formatDay } from '@/lib/date';
-import { codeOf, nextStage, priorityLabel, stageLabel, statusLabel, type Offer, type Priority, type Stage, type Status } from '@/lib/domain';
+import { codeOf, nextStage, priorityLabel, reached, stageLabel, statusLabel, type Offer, type Priority, type Stage, type Status } from '@/lib/domain';
+import { openRound } from '@/lib/finance';
 import { formatMoney } from '@/lib/money';
 import { resultQuery, useAction } from '@/lib/queries';
+import { roundsQuery } from '@/lib/queries-finance';
 import { updateOffer } from '@/lib/rpc';
 import { GateDialog } from './GateDialog';
 import { NextAction } from './NextAction';
+import { OpenTestDialog } from './OpenTestDialog';
 import { BackDialog, StatusDialog } from './StatusDialog';
+import { VerdictDialog } from './VerdictDialog';
 
 const START = '2020-01-01';
 const mainAction: Record<Stage, string> = {
@@ -30,7 +35,7 @@ const mainAction: Record<Stage, string> = {
   validada: 'Registrar números',
 };
 
-type Open = { kind: 'gate' | 'back' | 'edit' } | { kind: 'status'; status: Status };
+type Open = { kind: 'gate' | 'back' | 'edit' | 'test' | 'verdict' | 'numbers' } | { kind: 'status'; status: Status };
 
 export function OfferHeader({ offer }: { offer: Offer }) {
   const day = useDay();
@@ -39,6 +44,14 @@ export function OfferHeader({ offer }: { offer: Offer }) {
   const close = () => setOpen(null);
   const to = nextStage(offer.stage);
   const active = offer.status === 'ativa';
+  const tested = reached(offer.stage, 'pronta');
+  const rounds = useQuery({ ...roundsQuery(offer.id), enabled: tested });
+  const round = openRound(rounds.data);
+  const action = ((): { label: string; kind: Open['kind'] } => {
+    if (to) return { label: mainAction[offer.stage], kind: 'gate' };
+    if (offer.stage === 'validada') return { label: mainAction.validada, kind: 'numbers' };
+    return round ? { label: 'Dar veredito', kind: 'verdict' } : { label: mainAction[offer.stage], kind: 'test' };
+  })();
 
   const total = useQuery(resultQuery(START, day));
   const contribution = total.data?.offers.find((row) => row.id === offer.id)?.contribution;
@@ -51,6 +64,7 @@ export function OfferHeader({ offer }: { offer: Offer }) {
   const items: MenuItem[] = [
     { label: 'Nome e prioridade', onSelect: () => setOpen({ kind: 'edit' }) },
     ...(active && offer.stage !== 'ideia' ? [{ label: 'Voltar de etapa', onSelect: () => setOpen({ kind: 'back' }) }] : []),
+    ...(round || offer.stage === 'validada' ? [{ label: 'Registrar números', onSelect: () => setOpen({ kind: 'numbers' }) }] : []),
     ...(active ? [status('Pausar', 'pausada')] : []),
     ...(offer.status !== 'arquivada' ? [status('Arquivar', 'arquivada')] : []),
     ...(offer.status !== 'descartada' ? [status('Descartar', 'descartada', true)] : []),
@@ -84,8 +98,8 @@ export function OfferHeader({ offer }: { offer: Offer }) {
         <div className="flex gap-3">
           <Menu label="Mais" items={items} />
           {active ? (
-            <Button kind="main" disabled={to === null} onClick={() => setOpen({ kind: 'gate' })}>
-              {mainAction[offer.stage]}
+            <Button kind="main" disabled={tested && !rounds.data} onClick={() => setOpen({ kind: action.kind } as Open)}>
+              {action.label}
             </Button>
           ) : (
             <Button kind="main" onClick={() => setOpen({ kind: 'status', status: 'ativa' })}>
@@ -93,9 +107,6 @@ export function OfferHeader({ offer }: { offer: Offer }) {
             </Button>
           )}
         </div>
-        {active && to === null && (
-          <p className="w-full text-second text-pencil">Testes, vereditos e números chegam no Bloco 2.</p>
-        )}
       </header>
 
       <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
@@ -107,6 +118,9 @@ export function OfferHeader({ offer }: { offer: Offer }) {
       </div>
 
       {open?.kind === 'gate' && to && <GateDialog offer={offer} to={to} onClose={close} />}
+      {open?.kind === 'test' && <OpenTestDialog offer={offer} onClose={close} />}
+      {open?.kind === 'verdict' && round && <VerdictDialog offer={offer} round={round} onClose={close} />}
+      {open?.kind === 'numbers' && <DailyNumbers offerId={offer.id} onClose={close} />}
       {open?.kind === 'back' && <BackDialog offer={offer} onClose={close} />}
       {open?.kind === 'edit' && <EditDialog offer={offer} onClose={close} />}
       {open?.kind === 'status' && <StatusDialog offer={offer} status={open.status} onClose={close} />}
