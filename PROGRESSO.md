@@ -24,13 +24,13 @@ Conferidos por teste automático, no banco de teste: todos os de Dinheiro; todos
 Não conferidos:
 
 - Os tempos de 5 minutos, 20 segundos e 5 segundos, com uma pessoa usando.
-- "Não consegue criar conta": depende de desligar novos cadastros no Supabase, depois que o Eduardo criar a dele.
+- "Não consegue criar conta": não é atendido por completo, por decisão do Eduardo (25/12/2026) de manter os cadastros ligados no Supabase. Outra pessoa pode criar um acesso, mas o banco recusa abrir uma operação para ela e não mostra nada (regras testadas no PGlite).
 - Lado a lado com as referências: a pasta veio vazia.
-- Cadastro, gravação e restauração no Supabase real.
+- Gravação e restauração no Supabase real. Em 25/12/2026 o Eduardo disse que está funcionando; visitante sem login foi barrado no banco real em quatro tabelas e em `open_day`.
 
 ## Falta
 
-- Com o Eduardo: criar a conta, desligar novos cadastros, trocar a senha do banco e apagar a chave secreta (as duas foram coladas no chat).
+- Com o Eduardo: trocar a senha do banco e apagar a chave secreta (as duas foram coladas no chat).
 - Publicar: GitHub privado, Cloudflare Pages com as duas variáveis públicas, e o endereço final em Authentication, URL Configuration, no Supabase. public/_headers já está pronto e testado.
 
 ## Decisões
