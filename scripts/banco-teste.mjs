@@ -5,12 +5,14 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
+import { exampleStart } from './exemplo.mjs';
 
 const UID = '00000000-0000-0000-0000-000000000001';
 const banks = new Map();
 const passwords = new Map();
 
-async function createBank() {
+/** Pessoas começam com o sistema vazio, como no real. Os testes automáticos (@teste.local) ganham as ofertas de exemplo. */
+async function createBank(email) {
   const db = new PGlite();
   await db.exec(`
     create role anon; create role authenticated;
@@ -21,12 +23,13 @@ async function createBank() {
   for (const file of readdirSync('supabase/migrations').sort()) {
     await db.exec(readFileSync(`supabase/migrations/${file}`, 'utf8'));
   }
+  if (email.endsWith('@teste.local') && !email.startsWith('vazio-')) await db.exec(exampleStart());
   return db;
 }
 const lastUse = new Map();
 const bankOf = (email) => {
   lastUse.set(email, Date.now());
-  if (!banks.has(email)) banks.set(email, createBank());
+  if (!banks.has(email)) banks.set(email, createBank(email));
   return banks.get(email);
 };
 // Os testes automáticos usam e-mails @teste.local. Parados há 1 minuto, saem da memória.

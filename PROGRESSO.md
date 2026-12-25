@@ -30,8 +30,9 @@ Não conferidos:
 
 ## Falta
 
-- Com o Eduardo: trocar a senha do banco e apagar a chave secreta (as duas foram coladas no chat).
-- Publicar: GitHub privado, Cloudflare Pages com as duas variáveis públicas, e o endereço final em Authentication, URL Configuration, no Supabase. public/_headers já está pronto e testado.
+- Com o Eduardo: trocar a senha do banco e a chave secreta; rodar `supabase/limpar-inicio.sql` no SQL Editor.
+- A migração 6 (começo vazio) ainda não foi enviada ao Supabase real. A conta do Eduardo não depende dela.
+- Publicar: Cloudflare Pages com as duas variáveis públicas, e o endereço final em Authentication, URL Configuration, no Supabase. public/_headers já está pronto e testado.
 
 ## Decisões
 
@@ -61,6 +62,8 @@ Não conferidos:
 - Conferir o saldo e exportar, antes de fechar a semana, são sugeridos e não obrigatórios.
 - As planilhas usam ponto e vírgula e vírgula decimal.
 - A barra lateral tem 96 px, e não 80: com a letra nova, "Planejamento" não cabia.
+- **Mudança no PROMPT.md, seção 17:** a pedido do Eduardo (25/12/2026), o primeiro acesso começa vazio, só com as contas e as três rotinas (migração 6). As ofertas antigas viraram exemplo dos testes (`scripts/exemplo.mjs`).
+- O repositório no GitHub é público, por decisão do Eduardo (25/12/2026): o sistema é aberto. Falta ele escolher a licença.
 
 ## Problemas conhecidos
 
