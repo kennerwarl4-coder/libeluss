@@ -3,7 +3,7 @@
 ## Onde estamos
 
 Blocos 0 e 1 aprovados; em 24/12/2026 o Eduardo autorizou seguir pelos próximos. Blocos 2 (dinheiro), 3 (hoje) e 4 (ritmo e proteção): código pronto e testado. As 5 migrações estão no Supabase real.
-**Próximo: o Eduardo conferir e autorizar a publicação.** O MVP termina aqui; a fase 2 não começa sem pedido. O cadastro e as gravações no banco real ainda não foram testados: a primeira conta deve ser a do Eduardo.
+**Próximo: o Eduardo conferir e autorizar a publicação.** O MVP termina aqui; a fase 2 não começa sem pedido.
 
 ## Feito
 
