@@ -19,7 +19,7 @@ Você precisa do Node, do Git e de um projeto vazio no [Supabase](https://supaba
 4. No Supabase, em Authentication, URL Configuration, coloque `http://localhost:5173` em Site URL.
 5. Rode `npm run dev`, abra http://localhost:5173 e crie a conta. A primeira conta a entrar vira a dona; as outras são recusadas pelo banco.
 
-Para publicar em outro endereço, troque o endereço do Supabase em `public/_headers` pelo do seu projeto.
+Para publicar em outro endereço, troque o endereço do Supabase em `vercel.json` (Vercel) ou `public/_headers` (Cloudflare) pelo do seu projeto.
 
 ## Experimentar sem Supabase
 

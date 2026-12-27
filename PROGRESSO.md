@@ -32,7 +32,7 @@ Não conferidos:
 
 - Com o Eduardo: trocar a senha do banco e a chave secreta; rodar `supabase/limpar-inicio.sql` no SQL Editor.
 - A migração 6 (começo vazio) ainda não foi enviada ao Supabase real. A conta do Eduardo não depende dela.
-- Publicar: Cloudflare Pages com as duas variáveis públicas, e o endereço final em Authentication, URL Configuration, no Supabase. public/_headers já está pronto e testado.
+- Publicado na Vercel pelo Eduardo: https://libeluss.vercel.app. `vercel.json` faz todos os endereços abrirem e repete as proteções de `public/_headers`; mude os dois juntos. No Supabase, Site URL deve ser esse endereço.
 
 ## Decisões
 
