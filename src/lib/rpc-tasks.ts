@@ -45,8 +45,6 @@ export type DayAnswers = { saiu: string; dificuldade: string; proxima: string };
 export const closeDay = (answers: DayAnswers) =>
   call<null>('close_day', { p_done: answers.saiu, p_difficulty: answers.dificuldade, p_next: answers.proxima });
 
-export type Backup = { version: number; exported_at: string; workspace: Record<string, unknown>; data: Record<string, unknown[]> };
-export const exportAll = () => call<Backup>('export_all');
 
 export type Found = { type: 'oferta' | 'tarefa' | 'nota' | 'movimentacao'; id: string; title: string; hint: string; offer_id: string | null };
 export const searchAll = (text: string) => call<Found[]>('search_all', { q: text });

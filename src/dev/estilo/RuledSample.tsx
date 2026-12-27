@@ -53,7 +53,7 @@ export function RuledSample() {
         <List label="Alertas">
           <Row tone="note" title="LT-001: chegou ao ponto de veredito" action={<Button>Dar veredito</Button>} />
           <Row tone="mark" title="LT-001: sem números de ontem" action={<Button>Registrar</Button>} />
-          <Row tone="mark" title="Mais de 7 dias sem exportar os dados" action={<Button>Exportar</Button>} />
+          <Row tone="mark" title="Caixa disponível abaixo do valor de um teste" action={<Button>Ver caixa</Button>} />
         </List>
       </section>
 

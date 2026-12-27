@@ -13,7 +13,6 @@ import type { WeekAnswers, WeekNumbers } from '@/lib/planning';
 import { useAction } from '@/lib/queries';
 import { weekNumbersQuery, weekReviewQuery } from '@/lib/queries-planning';
 import { completeWeek } from '@/lib/rpc-planning';
-import { useExport } from '@/lib/useExport';
 import { clearDraft, readDraft, saveDraft } from './draft';
 import { WeekStory } from './WeekStory';
 
@@ -96,9 +95,7 @@ function Questions({ monday, numbers }: { monday: string; numbers: WeekNumbers }
   const [answers, setAnswers] = useState<WeekAnswers>(() => readDraft(monday));
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState(false);
-  const [exported, setExported] = useState(false);
   const [missing, setMissing] = useState(false);
-  const backup = useExport(() => setExported(true));
   const priorities = answers.prioridades.map((text) => text.trim()).filter(Boolean);
   const finish = useAction(
     () => completeWeek(monday, { ...answers, prioridades: priorities }),
@@ -142,20 +139,13 @@ function Questions({ monday, numbers }: { monday: string; numbers: WeekNumbers }
         ))}
       </fieldset>
 
-      <SectionTitle>Antes de fechar</SectionTitle>
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => setChecking(true)}>1. Conferir o saldo do banco</Button>
+        <Button onClick={() => setChecking(true)}>Conferir o saldo do banco</Button>
         {checked && <span className="text-green">conferido</span>}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button sending={backup.sending && 'Baixando'} onClick={() => backup.run(undefined)}>
-          2. Exportar os dados
-        </Button>
-        {exported && <span className="text-green">baixado</span>}
-      </div>
-      <p className="text-second text-pencil">Suas respostas ficam guardadas neste aparelho até você fechar a semana. Depois de fechar, nada muda.</p>
+      <p className="text-second text-pencil">Depois de fechar, nada muda.</p>
       <p role="alert" className="text-red empty:hidden">
-        {finish.error?.message ?? backup.error?.message}
+        {finish.error?.message}
       </p>
       <Button kind="main" type="submit" className="self-start" sending={finish.sending && 'Salvando'}>
         Fechar a semana

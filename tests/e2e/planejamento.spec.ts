@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { dayFrom, enter, lastMonday } from './entrar';
 
 const short = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
@@ -142,57 +142,6 @@ test('ajustes salvam sozinhos e recusam valor errado', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: 'Dom: Ver comentários' })).not.toBeChecked();
 });
 
-async function backup(page: Page) {
-  await page.goto('/ajustes');
-  const waiting = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Exportar cópia completa' }).click();
-  const file = await (await waiting).path();
-  return { file, data: JSON.parse(await readFile(file, 'utf8')) as { exported_at?: string; workspace: Record<string, unknown>; data: Record<string, unknown[]> } };
-}
-
-test('a cópia volta igual em um projeto vazio e é recusada em um cheio', async ({ browser }) => {
-  test.setTimeout(90_000);
-  const first = await (await browser.newContext()).newPage();
-  await enter(first);
-  await first.locator('#entrega-1').fill('Entrega da cópia');
-  await first.keyboard.press('Enter');
-  await expect(first.getByRole('button', { name: 'Concluir: Entrega da cópia' })).toBeEnabled();
-  await first.locator('body').press('m');
-  await first.getByRole('dialog').getByLabel('Valor').fill('12,34');
-  await first.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click();
-  await expect(first.getByRole('dialog')).toBeHidden();
-  const original = await backup(first);
-
-  const second = await (await browser.newContext()).newPage();
-  await second.goto('/entrar');
-  await second.getByRole('button', { name: 'Restaurar uma cópia' }).click();
-  await second.getByLabel('E-mail').fill(`copia${Date.now()}@teste.local`);
-  await second.getByLabel('Senha').fill('teste');
-  await second.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await second.getByLabel('Arquivo da cópia').setInputFiles(original.file);
-  await expect(second.getByText(/com 10 ofertas e 1 movimentações/)).toBeVisible();
-  await second.getByRole('button', { name: 'Restaurar', exact: true }).click();
-  await expect(second.getByText('1. Entrega da cópia')).toBeVisible();
-
-  const copy = await backup(second);
-  // Mudam só o momento da cópia, o identificador do projeto e o dono das linhas.
-  const clean = (value: typeof original.data) =>
-    JSON.parse(
-      JSON.stringify(value, (key, item: unknown) => (['exported_at', 'last_export_at', 'workspace_id'].includes(key) ? undefined : item)),
-    ) as typeof original.data;
-  const sorted = (rows: unknown[] = []) => rows.map((row) => JSON.stringify(row)).sort();
-  const [a, b] = [clean(original.data), clean(copy.data)];
-  expect({ ...b.workspace, id: '' }).toEqual({ ...a.workspace, id: '' });
-  expect(Object.keys(b.data)).toEqual(Object.keys(a.data));
-  for (const table of Object.keys(a.data).filter((name) => name !== 'activity_log')) expect(sorted(b.data[table]), table).toEqual(sorted(a.data[table]));
-  expect(b.data.activity_log).toHaveLength(a.data.activity_log?.length ?? 0);
-
-  await second.goto('/restaurar');
-  await second.getByLabel('Arquivo da cópia').setInputFiles(original.file);
-  await second.getByRole('button', { name: 'Restaurar', exact: true }).click();
-  await expect(second.getByText('A importação só funciona em um projeto vazio.')).toBeVisible();
-});
-
 test('as planilhas baixam com os valores', async ({ page }) => {
   await enter(page);
   await page.locator('body').press('m');
@@ -202,7 +151,7 @@ test('as planilhas baixam com os valores', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.goto('/ajustes');
   const waiting = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Movimentações em planilha' }).click();
+  await page.getByRole('button', { name: 'Movimentações' }).click();
   const text = await readFile(await (await waiting).path(), 'utf8');
   expect(text).toContain(`${dayFrom(0)};Despesa;confirmada;geral;;'=perigo;-1234,56`);
 });

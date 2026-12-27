@@ -129,7 +129,6 @@ const affected = {
   goal: ['goals'],
   settings: ['workspace', 'today', 'cash', 'result', 'accounts'],
   routine: ['routines', 'today'],
-  backup: ['today', 'workspace'],
 };
 
 // O que mudou e ainda não foi relido. Só relê depois da última gravação da fila,

@@ -9,7 +9,6 @@ import { download } from '@/lib/download';
 import { allTxKinds } from '@/lib/finance';
 import { offersQuery } from '@/lib/queries';
 import { metricsQuery, txQuery } from '@/lib/queries-finance';
-import { useExport } from '@/lib/useExport';
 
 const START = '2020-01-01';
 const END = '2100-12-31';
@@ -17,7 +16,6 @@ const END = '2100-12-31';
 export function DataSection() {
   const day = useDay();
   const client = useQueryClient();
-  const backup = useExport();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -62,26 +60,17 @@ export function DataSection() {
 
   return (
     <section className="flex flex-col items-start gap-4">
-      <SectionTitle>Dados</SectionTitle>
-      <p className="max-w-[68ch]">
-        O plano grátis do Supabase não faz cópia sozinho. Baixe a cópia completa toda semana e guarde fora deste computador.
-      </p>
+      <SectionTitle>Planilhas</SectionTitle>
       <div className="flex flex-wrap gap-3">
-        <Button sending={backup.sending && 'Baixando'} onClick={() => backup.run(undefined)}>
-          Exportar cópia completa
-        </Button>
         <Button kind="quiet" sending={busy && 'Baixando'} onClick={() => void csv('numeros')}>
-          Números em planilha
+          Números do dia
         </Button>
         <Button kind="quiet" sending={busy && 'Baixando'} onClick={() => void csv('movimentacoes')}>
-          Movimentações em planilha
+          Movimentações
         </Button>
       </div>
       <p role="alert" className="text-red empty:hidden">
-        {backup.error?.message ?? (failed ? 'Não foi possível baixar. Confira a conexão.' : null)}
-      </p>
-      <p className="max-w-[68ch] text-second text-pencil">
-        Para restaurar uma cópia, é preciso um projeto vazio. Na tela de entrada dele, escolha Restaurar uma cópia antes de entrar.
+        {failed ? 'Não foi possível baixar. Confira a conexão.' : null}
       </p>
     </section>
   );

@@ -1,5 +1,5 @@
--- Uso único. Apaga os dados que vieram prontos no primeiro acesso e zera os valores iniciais.
--- Não tem volta: baixe antes a cópia completa em Ajustes.
+-- Apaga os dados que vieram prontos no primeiro acesso, zera os valores iniciais e desliga os avisos de cópia.
+-- Não tem volta. Pode rodar de novo: se as ofertas da lista já saíram, os valores não são zerados outra vez.
 -- Cole tudo no SQL Editor do Supabase e clique em Run. Se algo der errado, nada é apagado.
 do $$
 declare
@@ -29,8 +29,14 @@ begin
   delete from offers where id = any(gone);
   delete from goals where id = any(gone_goals);
 
-  update accounts set initial_cents = 0 where workspace_id = w;
-  update workspaces set reserve_cents = 0, test_pool_cents = 0 where id = w;
+  if cardinality(gone) > 0 then
+    update accounts set initial_cents = 0 where workspace_id = w;
+    update workspaces set reserve_cents = 0, test_pool_cents = 0 where id = w;
+  end if;
+  alter table workspaces alter column last_export_at set default 'infinity';
+  update workspaces set last_export_at = 'infinity' where id = w;
+  delete from tasks where routine_id in (select id from routines where title = 'Exportar os dados');
+  delete from routines where title = 'Exportar os dados';
   -- A numeração só recomeça se não sobrou nenhuma oferta.
   update workspaces set next_op = 1, next_lt = 1 where id = w and not exists (select 1 from offers where workspace_id = w);
 end $$;

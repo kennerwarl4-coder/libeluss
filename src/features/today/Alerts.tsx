@@ -12,7 +12,6 @@ import { SectionTitle } from '@/components/ui/Sheet';
 import { addDays, formatDay } from '@/lib/date';
 import { offersQuery } from '@/lib/queries';
 import type { Alert, Late, Today } from '@/lib/today';
-import { useExport } from '@/lib/useExport';
 
 type Props = { today: Today; onNumbers: () => void };
 
@@ -21,7 +20,6 @@ export function Alerts({ today, onNumbers }: Props) {
   const navigate = useNavigate();
   const [editing, setEditing] = useState<string | null>(null);
   const [late, setLate] = useState(false);
-  const backup = useExport();
   if (today.alerts.length === 0 && !late) return null;
 
   function resolve(alert: Alert) {
@@ -42,8 +40,6 @@ export function Alerts({ today, onNumbers }: Props) {
         return setEditing(editing === alert.offer_id ? null : alert.offer_id);
       case 'atraso':
         return setLate(true);
-      case 'exportar':
-        return backup.run(undefined);
       case 'concentracao':
         return void navigate('/ofertas');
       default:
@@ -63,7 +59,7 @@ export function Alerts({ today, onNumbers }: Props) {
             title={alert.title}
             detail={editing !== null && editing === alert.offer_id && ['sem_acao', 'acao_vencida'].includes(alert.kind) && <EditAction offer={editing} />}
             action={
-              <Button aria-label={`${alert.action}: ${alert.title}`} sending={alert.kind === 'exportar' && backup.sending && 'Baixando'} onClick={() => resolve(alert)}>
+              <Button aria-label={`${alert.action}: ${alert.title}`} onClick={() => resolve(alert)}>
                 {alert.action}
               </Button>
             }
@@ -71,9 +67,6 @@ export function Alerts({ today, onNumbers }: Props) {
         ))}
       </List>
       {more > 0 && <p className="w-fit bg-paper pr-3 text-second text-pencil">mais {more}</p>}
-      <p role="alert" className="text-red empty:hidden">
-        {backup.error?.message}
-      </p>
       {late && <LateDialog today={today} onClose={() => setLate(false)} />}
     </section>
   );

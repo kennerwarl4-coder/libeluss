@@ -16,10 +16,6 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('./features/settings/LoginPage')).LoginPage }),
       },
       {
-        path: '/restaurar',
-        lazy: async () => ({ Component: (await import('./features/settings/RestorePage')).RestorePage }),
-      },
-      {
         Component: Shell,
         children: [
           { path: '/', loader: () => redirect('/hoje') },

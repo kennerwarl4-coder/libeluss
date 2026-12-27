@@ -22,7 +22,7 @@ function same(name, got, want) {
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`FALHOU: ${name}\nveio     ${JSON.stringify(got)}\nesperava ${JSON.stringify(want)}`);
   console.log(`ok: ${name}`);
 }
-const empty = { offers: 0, goals: 0, routines: 3, accounts: 3, balance: 0, reserve: 0, pool: 0 };
+const empty = { offers: 0, goals: 0, routines: 2, accounts: 3, balance: 0, reserve: 0, pool: 0 };
 
 async function rules() {
   const db = await open();
@@ -59,9 +59,11 @@ async function cleaning() {
     (select count(*) from test_rounds)::int rounds, (select count(*) from notes)::int notes, (select count(*) from tasks where title = 'da meta')::int tasks,
     (select count(*) from tasks where title = 'da oferta')::int gone`;
   same('a limpeza leva só as ofertas da lista', (await db.query(rest)).rows[0], { offers: 'Ideia do dono', tx: 1, metrics: 0, rounds: 0, notes: 0, tasks: 1, gone: 0 });
+  await db.exec(`update accounts set initial_cents = 777 where kind = 'banco'; update workspaces set created_at = now() - interval '30 days';`);
   await db.exec(sql);
   await db.exec('set role authenticated; select open_day(); select cash_position(); select alerts();');
-  same('repetir a limpeza não muda nada e o dia abre', (await db.query(count)).rows[0], { ...empty, offers: 1 });
+  same('repetir a limpeza não mexe no saldo novo, e o dia abre', (await db.query(count)).rows[0], { ...empty, offers: 1, balance: 777 });
+  same('nenhum alerta de cópia depois de 30 dias', (await db.query(`select count(*)::int n from jsonb_array_elements(to_jsonb((select array_agg(a) from alerts() a))) x where x->>'kind' = 'exportar'`)).rows[0], { n: 0 });
 }
 
 try {

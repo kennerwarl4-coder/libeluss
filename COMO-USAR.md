@@ -27,14 +27,4 @@ Durante o dia, clique em **Concluir** quando terminar uma entrega e cole a prova
 1. No domingo, clique em **Fazer a revisão da semana**, no topo de Hoje. Nos outros dias, vá em **Planejamento**, aba **Revisões**.
 2. Confira os números, que já vêm prontos, e responda as perguntas.
 3. Clique em **Conferir o saldo do banco** e digite quanto o banco mostra.
-4. Clique em **Exportar os dados** e guarde o arquivo fora do computador, como em um pen drive ou na nuvem.
-5. Clique em **Fechar a semana**. Depois disso, aqueles números não mudam mais.
-
-## Restaurar uma cópia
-
-Só funciona em um projeto do Supabase vazio, já com as tabelas criadas. Peça ao Claude Code para preparar esse projeto.
-
-1. Na tela de entrada do projeto novo, clique em **Restaurar uma cópia** antes de entrar. Entrar do jeito normal já cria uma operação nova, e a cópia passa a ser recusada.
-2. Entre com e-mail e senha.
-3. Escolha o arquivo `operacao-AAAA-MM-DD.json` mais recente e confira quantas ofertas e movimentações ele tem.
-4. Clique em **Restaurar**.
+4. Clique em **Fechar a semana**. Depois disso, aqueles números não mudam mais.

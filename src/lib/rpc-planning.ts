@@ -1,8 +1,7 @@
-// Metas, rotinas, revisão semanal, preferências e restauração.
+// Metas, rotinas, revisão semanal e preferências.
 import type { Workspace } from './domain';
 import type { Goal, WeekAnswers, WeekNumbers } from './planning';
 import { call, take } from './rpc';
-import type { Backup } from './rpc-tasks';
 import { supabase } from './supabase';
 
 export type GoalInput = Pick<Goal, 'kind' | 'title' | 'metric' | 'target_value' | 'unit' | 'starts_on' | 'due_on' | 'criterion'>;
@@ -30,5 +29,3 @@ export const updateWorkspace = (id: string, patch: Preferences) =>
   take<null>(supabase.from('workspaces').update(patch).eq('id', id));
 export const setInitialBalance = (account: string, cents: number) =>
   call<null>('set_initial_balance', { p_account: account, p_amount: cents });
-
-export const importAll = (backup: Backup) => call<null>('import_all', { p: backup });
