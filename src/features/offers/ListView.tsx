@@ -29,6 +29,9 @@ export function ListView({ offers }: { offers: OfferRow[] }) {
   }
 
   const active = status === 'ativa';
+  // Com poucas ofertas, os filtros só ocupam espaço.
+  const filtered = !active || stage !== ALL || priority !== ALL;
+  const showFilters = filtered || offers.some((offer) => offer.status !== 'ativa') || offers.filter((offer) => offer.lt_code).length > 5;
   // Fora das ativas entram também as oportunidades descartadas, para o motivo não se perder.
   const rows = offers
     .filter((offer) => (active ? offer.lt_code !== null : true) && offer.status === status)
@@ -78,6 +81,7 @@ export function ListView({ offers }: { offers: OfferRow[] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {showFilters && (
       <div className="grid gap-4 sm:grid-cols-3 lg:max-w-3xl">
         <SelectField
           label="Etapa"
@@ -98,12 +102,13 @@ export function ListView({ offers }: { offers: OfferRow[] }) {
           options={options(statusLabel)}
         />
       </div>
+      )}
       {rows.length > 0 ? (
         <Table caption="Ofertas" columns={columns} rows={rows} rowKey={(offer) => offer.id} />
       ) : (
         <Empty>
           {active && stage === ALL && priority === ALL
-            ? 'Nenhuma oferta com código LT. Selecione uma oportunidade'
+            ? 'Nenhuma oferta por aqui ainda. Cadastre uma que já existe, ou escolha uma ideia em Oportunidades'
             : 'Nenhuma oferta com estes filtros'}
         </Empty>
       )}

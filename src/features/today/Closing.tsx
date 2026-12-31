@@ -22,29 +22,37 @@ export function Closing({ today, startOpen }: { today: Today; startOpen: boolean
       {today.closed ? (
         <Closed today={today} />
       ) : open ? (
-        <CloseForm today={today} />
+        <CloseForm today={today} asked={!startOpen} />
       ) : (
-        <Button onClick={() => setOpen(true)}>Fechar o dia</Button>
+        <Button id="abrir-fechamento" onClick={() => setOpen(true)}>
+          Fechar o dia
+        </Button>
       )}
     </section>
   );
 }
 
-function CloseForm({ today }: { today: Today }) {
+function CloseForm({ today, asked }: { today: Today; asked: boolean }) {
+  const tasks = useTasks();
+  const [more, setMore] = useState(false);
   const { move, cancel, dialog } = useTaskMove();
   const finished = today.deliveries.filter((row) => row.status === 'concluida').map((row) => row.title);
   const [done, setDone] = useState<string>();
   const [difficulty, setDifficulty] = useState('');
   const [next, setNext] = useState('');
+  const tomorrow = addDays(today.day, 1);
   const saiu = done ?? finished.join('\n');
   const close = useAction(
     () => closeDay({ saiu: saiu.trim(), dificuldade: difficulty.trim(), proxima: next.trim() }),
     'close',
-    () => notify('Dia fechado'),
+    () => {
+      notify('Dia fechado');
+      // Se amanhã já tem principal, o banco recusa e nada muda.
+      if (next.trim()) void tasks.add({ kind: 'entrega', title: next.trim(), offer_id: null, planned_for: tomorrow, is_main: true });
+    },
   );
   // Entrega aberta, de hoje ou atrasada, precisa de destino antes.
   const waiting = [...today.late.filter((row) => row.kind === 'entrega'), ...today.deliveries.filter(isOpen)];
-  const tomorrow = addDays(today.day, 1);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-4 bg-paper p-2">
@@ -84,9 +92,24 @@ function CloseForm({ today }: { today: Today }) {
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) event.currentTarget.requestSubmit();
         }}
       >
-        <TextArea label="O que saiu" rows={Math.max(finished.length, 2)} value={saiu} onChange={(event) => setDone(event.target.value)} />
-        <TextArea label="Qual foi a dificuldade" rows={2} value={difficulty} onChange={(event) => setDifficulty(event.target.value)} />
-        <TextField label="Qual é a próxima ação" autoComplete="off" value={next} onChange={(event) => setNext(event.target.value)} />
+        <TextField
+          id="proxima-entrega"
+          label="Primeira entrega de amanhã, se já souber"
+          autoFocus={asked}
+          autoComplete="off"
+          value={next}
+          onChange={(event) => setNext(event.target.value)}
+        />
+        {more ? (
+          <>
+            <TextArea label="O que saiu" rows={Math.max(finished.length, 2)} value={saiu} onChange={(event) => setDone(event.target.value)} />
+            <TextArea label="Qual foi a dificuldade" rows={2} value={difficulty} onChange={(event) => setDifficulty(event.target.value)} />
+          </>
+        ) : (
+          <button type="button" onClick={() => setMore(true)} className="min-h-11 self-start text-pencil underline underline-offset-4">
+            Anotar como foi o dia
+          </button>
+        )}
         <p role="alert" className="text-red empty:hidden">
           {close.error?.message}
         </p>

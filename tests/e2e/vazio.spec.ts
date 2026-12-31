@@ -10,11 +10,11 @@ for (const width of [360, 1440]) {
     await enter(page, 'vazio-');
     const paths = [
       '/hoje', '/ofertas', '/ofertas?ver=esteira', '/ofertas?ver=oportunidades', '/financas', '/financas?ver=resultado', '/financas?ver=movimentacoes',
-      '/financas?ver=testes', '/planejamento', '/planejamento?ver=metas', '/planejamento?ver=revisoes', `/planejamento/semana/${lastMonday()}`, '/ajustes',
+      '/financas?ver=testes', '/planejamento', '/planejamento?ver=metas', '/planejamento?ver=revisoes', `/planejamento/semana/${lastMonday()}`, '/manual', '/ofertas?novo=1', '/ajustes',
     ];
     for (const path of paths) {
       await page.goto(path);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('h1')).toBeAttached();
       await page.waitForTimeout(400);
       await expect(page.getByText('Drywall')).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);

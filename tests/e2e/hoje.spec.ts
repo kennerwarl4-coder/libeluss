@@ -40,9 +40,8 @@ test('abrir o dia, criar entregas, concluir com prova e fechar, só com o teclad
   await keys.press('Enter');
   await expect(page.getByText('Cole o link ou escreva a prova.')).toBeVisible();
   await keys.type('https://exemplo.com/video');
-  await keys.press('Tab');
-  await keys.press('Space');
-  await expect(page.getByRole('radio', { name: 'Etapa' })).toBeChecked();
+  await keys.press('Enter');
+  await expect(page.getByRole('button', { name: 'Etapa', exact: true })).toBeFocused();
   await keys.press('Enter');
   await expect(list(page).getByText('concluída', { exact: true }).last()).toBeVisible();
   await expect(list(page).getByText('Prova: https://exemplo.com/video. Moveu: etapa')).toBeVisible();
@@ -51,23 +50,23 @@ test('abrir o dia, criar entregas, concluir com prova e fechar, só com o teclad
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await finish.click();
   await page.getByLabel('Prova: link ou texto curto').fill('Vídeos no Drive');
-  await page.getByRole('radio', { name: 'Dinheiro' }).check();
-  await page.getByRole('button', { name: 'Salvar prova' }).click();
+  await page.getByRole('button', { name: 'Dinheiro', exact: true }).click();
   await expect(list(page).getByText('Prova: Vídeos no Drive. Moveu: dinheiro')).toBeVisible();
 
   // Fechamento: a entrega aberta pede destino
   const open = page.getByRole('button', { name: 'Fechar o dia' });
-  if (!(await page.getByLabel('O que saiu').isVisible())) await open.click();
+  const next = page.getByLabel('Primeira entrega de amanhã');
+  if (!(await next.isVisible())) await open.click();
+  await page.getByRole('button', { name: 'Anotar como foi o dia' }).click();
   await expect(page.getByLabel('O que saiu')).toHaveValue('Gravar dois criativos');
   await expect(open).toBeDisabled();
   await page.getByRole('button', { name: 'Semana: Revisar a página' }).click();
   await expect(open).toBeEnabled();
   await page.getByLabel('Qual foi a dificuldade').fill('A luz do quarto');
-  await page.getByLabel('Qual é a próxima ação').fill('Subir os criativos');
+  await next.fill('Subir os criativos');
   await keys.press('Control+Enter');
   await expect(page.getByText('Dia fechado.', { exact: true })).toBeVisible();
   await expect(page.getByText('1 de 5 dias válidos nesta semana')).toBeVisible();
-  await page.getByRole('button', { name: 'Preparar amanhã: Subir os criativos' }).click();
   await expect(page.getByText('Primeira entrega de amanhã: Subir os criativos')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Primeira entrega de amanhã: Subir os criativos')).toBeVisible();
@@ -103,7 +102,7 @@ test('a quarta entrega do dia pede troca, e o atraso ganha destino', async ({ pa
 
 test('bloquear, tornar principal e rotinas', async ({ page }) => {
   await enter(page);
-  await newTask(page, 'Primeira');
+  await expect(await newTask(page, 'Primeira')).toBeHidden();
   await newTask(page, 'Segunda');
   const second = list(page).getByRole('listitem').filter({ hasText: 'Segunda' });
   await second.getByRole('button', { name: 'Mais' }).click();

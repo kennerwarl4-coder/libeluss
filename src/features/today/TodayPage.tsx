@@ -3,16 +3,20 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { DailyNumbers } from '@/components/app/DailyNumbers';
 import { Icon } from '@/components/app/Icon';
-import { PageTitle, Sheet } from '@/components/ui/Sheet';
+import { PageTitle, SectionTitle, Sheet } from '@/components/ui/Sheet';
 import { formatLong, hourNow, weekdayOf } from '@/lib/date';
 import { formatMoney } from '@/lib/money';
-import { todayQuery } from '@/lib/queries';
+import { stageLabel } from '@/lib/domain';
+import { needsIdeas, nextSteps } from '@/lib/next-step';
+import { offersQuery, todayQuery } from '@/lib/queries';
 import type { Today } from '@/lib/today';
 import { Alerts } from './Alerts';
 import { Chores } from './Chores';
 import { Closing } from './Closing';
 import { WeekReminder } from './WeekReminder';
 import { Deliveries } from './Deliveries';
+import { Now } from './Now';
+import { readSkips, saveSkips } from './skips';
 import { YesterdayNumbers } from './YesterdayNumbers';
 
 export function TodayPage() {
@@ -22,24 +26,51 @@ export function TodayPage() {
 
 function Day({ today }: { today: Today }) {
   const [numbers, setNumbers] = useState(false);
+  const [skips, setSkips] = useState(() => readSkips(today.day));
+  // As ideias só são lidas quando nada mais urgente aparece; no dia comum, Hoje segue com uma chamada.
+  const urgent = nextSteps(today).filter((item) => !skips.includes(item.id));
+  const wantsIdeas = needsIdeas(today) && urgent.length === 0;
+  const offers = useQuery({ ...offersQuery, enabled: wantsIdeas });
+  const step = urgent[0] ?? (wantsIdeas && offers.data ? nextSteps(today, offers.data).find((item) => !skips.includes(item.id)) : undefined);
+  function skip(ids: string[]) {
+    setSkips(ids);
+    saveSkips(today.day, ids);
+  }
+  const hidden = step?.hides ?? [];
+  const alerts = today.alerts.filter((item) => !hidden.includes(item.kind) && !hidden.includes(item.title));
+  const waiting = today.yesterday.some((row) => !row.saved);
   const late = hourNow() >= today.closing_hour;
   const closing = <Closing key={today.day} today={today} startOpen={late && !today.closed} />;
   return (
     <Sheet paper="ruled" className="min-h-screen">
       <div className="flex items-start justify-between gap-4">
         <PageTitle aside={`${today.week_valid} de ${today.day_goal} dias válidos nesta semana`}>{formatLong(today.day)}</PageTitle>
-        <Link to="/ajustes" aria-label="Ajustes" className="flex size-11 shrink-0 items-center justify-center bg-paper text-pencil md:hidden">
-          <Icon name="ajustes" />
-        </Link>
+        <div className="flex shrink-0 items-center gap-2 bg-paper pl-2">
+          <Link to="/manual" className="flex min-h-11 items-center px-2 text-pencil underline underline-offset-4">
+            Manual
+          </Link>
+          <Link to="/ajustes" aria-label="Ajustes" className="flex size-11 items-center justify-center text-pencil md:hidden">
+            <Icon name="ajustes" />
+          </Link>
+        </div>
       </div>
       {weekdayOf(today.day) === 'Domingo' && <WeekReminder day={today.day} />}
+      <Now
+        today={today}
+        step={step}
+        waiting={wantsIdeas && offers.isPending}
+        skipped={skips.length}
+        onNumbers={() => setNumbers(true)}
+        onSkip={(id) => skip([...skips, id])}
+        onReset={() => skip([])}
+      />
       {late && closing}
-      <OffersStrip today={today} />
       <Situation today={today} />
-      <Alerts today={today} onNumbers={() => setNumbers(true)} />
-      {today.yesterday.length > 0 && <YesterdayNumbers rows={today.yesterday} onOpen={() => setNumbers(true)} />}
+      <Alerts today={{ ...today, alerts, alerts_total: today.alerts_total - (today.alerts.length - alerts.length) }} onNumbers={() => setNumbers(true)} />
+      {today.yesterday.length > 0 && !(waiting && step?.id === 'numeros') && <YesterdayNumbers rows={today.yesterday} onOpen={() => setNumbers(true)} />}
       <Deliveries today={today} />
       <Chores today={today} />
+      <OffersStrip today={today} />
       {!late && closing}
       {numbers && <DailyNumbers onClose={() => setNumbers(false)} />}
     </Sheet>
@@ -49,12 +80,20 @@ function Day({ today }: { today: Today }) {
 function OffersStrip({ today }: { today: Today }) {
   if (today.sidebar.length === 0) return null;
   return (
-    <nav aria-label="Ofertas em andamento" className="-ml-2 flex w-fit max-w-full gap-x-6 overflow-x-auto bg-paper pr-4 pl-2">
-      {today.sidebar.map((offer) => (
-        <Link key={offer.id} to={`/ofertas/${offer.code}`} className="flex min-h-11 shrink-0 items-center underline decoration-line underline-offset-6 hov:bg-paper-mark">
-          {offer.code} {offer.name}
-        </Link>
-      ))}
+    <nav aria-label="Ofertas em andamento" className="flex flex-col gap-3">
+      <SectionTitle>Ofertas em andamento</SectionTitle>
+      <ul className="border-t bg-paper">
+        {today.sidebar.map((offer) => (
+          <li key={offer.id} className="border-b">
+            <Link to={`/ofertas/${offer.code}`} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-3 py-1 hov:bg-paper-mark">
+              <span className="underline decoration-line underline-offset-6">
+                {offer.code} {offer.name}
+              </span>
+              <span className="text-second text-pencil">{stageLabel[offer.stage]}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

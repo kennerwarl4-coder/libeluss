@@ -21,7 +21,7 @@ for (const width of [360, 768, 1024, 1440]) {
       '/ofertas', '/ofertas?ver=esteira', '/ofertas?ver=oportunidades', '/ofertas/LT-001', '/ofertas/LT-001?aba=estrategia',
       '/ofertas/LT-001?aba=composicao', '/ofertas/LT-001?aba=producao', '/ofertas/LT-001?aba=diario', '/ofertas/LT-001?aba=resultados',
       '/financas', '/financas?ver=resultado', '/financas?ver=movimentacoes', '/financas?ver=testes', '/planejamento', '/planejamento?ver=metas',
-      '/planejamento?ver=revisoes', `/planejamento/semana/${lastMonday()}`, '/ajustes',
+      '/planejamento?ver=revisoes', `/planejamento/semana/${lastMonday()}`, '/ajustes', '/manual',
     ];
     for (const path of paths) {
       await page.goto(path);

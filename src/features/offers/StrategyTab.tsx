@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AutoText } from '@/components/ui/AutoText';
 import { SelectField } from '@/components/ui/SelectField';
 import { SectionTitle } from '@/components/ui/Sheet';
@@ -7,18 +8,24 @@ import { updateOffer } from '@/lib/rpc';
 import { AssetList } from './AssetList';
 import { usePatch } from './usePatch';
 
-const blocks: { column: TextColumn; label: string; rows?: number }[] = [
-  { column: 'niche', label: 'Nicho', rows: 1 },
-  { column: 'subniche', label: 'Subnicho', rows: 1 },
+type Block = { column: TextColumn; label: string; rows?: number };
+/** Os quatro que o sistema pede para avançar. */
+const needed: Block[] = [
   { column: 'audience', label: 'Público' },
   { column: 'problem', label: 'Problema, em uma frase' },
-  { column: 'desires', label: 'Desejos' },
-  { column: 'product_idea', label: 'Ideia do produto' },
   { column: 'promise', label: 'Promessa' },
   { column: 'mechanism', label: 'Mecanismo' },
+];
+const extra: Block[] = [
+  { column: 'niche', label: 'Nicho', rows: 1 },
+  { column: 'subniche', label: 'Subnicho', rows: 1 },
+  { column: 'desires', label: 'Desejos' },
+  { column: 'product_idea', label: 'Ideia do produto' },
   { column: 'differentiators', label: 'Diferenciais' },
   { column: 'arguments', label: 'Argumentos' },
   { column: 'objections', label: 'Objeções' },
+  { column: 'market_notes', label: 'Notas de mercado' },
+  { column: 'legal_notes', label: 'Notas do filtro jurídico', rows: 1 },
 ];
 
 const criteria: { column: ScoreColumn; label: string; low: string; high: string }[] = [
@@ -47,6 +54,7 @@ const criteria: { column: ScoreColumn; label: string; low: string; high: string 
 export function StrategyTab({ offer }: { offer: Offer }) {
   const save = useAction((patch: OfferPatch) => updateOffer(offer.id, patch), 'text');
   const choice = usePatch(offer);
+  const [more, setMore] = useState(() => extra.some(({ column }) => offer[column]));
   const text = (column: TextColumn, label: string, rows?: number) => (
     <AutoText
       key={column}
@@ -60,13 +68,21 @@ export function StrategyTab({ offer }: { offer: Offer }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-2">{blocks.map(({ column, label, rows }) => text(column, label, rows))}</section>
+      <section className="flex flex-col gap-2">
+        {needed.map(({ column, label, rows }) => text(column, label, rows))}
+        {more ? (
+          extra.map(({ column, label, rows }) => text(column, label, rows))
+        ) : (
+          <button type="button" onClick={() => setMore(true)} className="min-h-11 self-start text-pencil underline underline-offset-4">
+            Mais campos, todos opcionais
+          </button>
+        )}
+      </section>
 
       <section className="flex flex-col gap-6">
         <SectionTitle>Pesquisa</SectionTitle>
         <AssetList offer={offer} kinds={['evidencia']} title="Evidências de demanda" fieldId="evidencia" />
         <AssetList offer={offer} kinds={['concorrente']} title="Concorrentes" fieldId="concorrente" withPrice />
-        {text('market_notes', 'Notas de mercado')}
       </section>
 
       <section className="flex max-w-[68ch] flex-col gap-4">
@@ -79,7 +95,6 @@ export function StrategyTab({ offer }: { offer: Offer }) {
           onChange={(uses) => choice.push({ legal_ok: !uses })}
           hint={offer.legal_ok === false ? 'Filtro jurídico reprovado. A oferta não pode ser selecionada.' : undefined}
         />
-        {text('legal_notes', 'Notas do filtro jurídico', 1)}
         <YesNo
           id="feasible_ok"
           label="Dá para produzir em até 10 dias, sem custo acima do disponível para testes?"

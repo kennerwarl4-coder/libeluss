@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMatch } from 'react-router';
+import { Link, useMatch } from 'react-router';
 import { Dialog } from '@/components/ui/Dialog';
 import { reached } from '@/lib/domain';
 import { offersQuery } from '@/lib/queries';
@@ -54,6 +54,9 @@ function Help({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </dl>
+      <Link to="/manual" onClick={onClose} className="flex min-h-11 items-center self-start underline underline-offset-4">
+        Abrir o manual
+      </Link>
     </Dialog>
   );
 }

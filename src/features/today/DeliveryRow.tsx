@@ -2,13 +2,12 @@ import { useState } from 'react';
 import type { useTaskMove } from '@/components/app/useTaskMove';
 import { Button } from '@/components/ui/Button';
 import { controlClass } from '@/components/ui/control';
-import { Checkbox } from '@/components/ui/Field';
 import { Struck, Tag } from '@/components/ui/List';
 import { Menu } from '@/components/ui/Menu';
 import { addDays } from '@/lib/date';
 import { options } from '@/lib/domain';
 import { notify } from '@/lib/notify';
-import { blockTask, finishTask, makeMain, unblockTask, updateTask } from '@/lib/rpc-tasks';
+import { blockTask, finishTask, makeMain, unblockTask } from '@/lib/rpc-tasks';
 import { movedLabel, type Delivery, type Moved } from '@/lib/today';
 import { useTasks } from '@/lib/useTasks';
 
@@ -59,7 +58,7 @@ export function DeliveryRow({ delivery, number, currentMain, today, moves }: Pro
           <Tag tone="green">concluída</Tag>
         ) : (
           <div className="flex gap-2">
-            <Button kind={delivery.is_main ? 'main' : 'secondary'} aria-label={`Concluir: ${delivery.title}`} disabled={!saved} onClick={() => setOpen(open === 'finish' ? null : 'finish')}>
+            <Button id={`concluir-${delivery.id}`} kind={delivery.is_main ? 'main' : 'secondary'} aria-label={`Concluir: ${delivery.title}`} disabled={!saved} onClick={() => setOpen(open === 'finish' ? null : 'finish')}>
               Concluir
             </Button>
             {saved && (
@@ -97,18 +96,13 @@ export function DeliveryRow({ delivery, number, currentMain, today, moves }: Pro
 function Finish({ delivery, onClose }: { delivery: Delivery; onClose: () => void }) {
   const tasks = useTasks();
   const [proof, setProof] = useState('');
-  const [moved, setMoved] = useState<Moved | null>(null);
-  const [system, setSystem] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submit() {
-    if (!proof.trim() || !moved) return setError(proof.trim() ? 'Diga o que esta entrega moveu.' : 'Cole o link ou escreva a prova.');
+  async function submit(moved: Moved) {
+    if (!proof.trim()) return setError('Cole o link ou escreva a prova.');
     const text = proof.trim();
     const undo = () => void tasks.reopen(delivery.id);
-    const refused = await tasks.patch(delivery.id, { status: 'concluida', proof: text, moved }, async () => {
-      if (system) await updateTask(delivery.id, { is_system: true });
-      await finishTask(delivery.id, text, moved);
-    });
+    const refused = await tasks.patch(delivery.id, { status: 'concluida', proof: text, moved }, () => finishTask(delivery.id, text, moved));
     if (refused) return setError(refused.message);
     onClose();
     notify('Entrega concluída', undo);
@@ -119,8 +113,11 @@ function Finish({ delivery, onClose }: { delivery: Delivery; onClose: () => void
       aria-label={`Concluir ${delivery.title}`}
       className="flex flex-col gap-3 pl-6"
       onSubmit={(event) => {
+        // Enter na prova leva à escolha, que é o que conclui.
         event.preventDefault();
-        void submit();
+        if (!proof.trim()) return setError('Cole o link ou escreva a prova.');
+        setError(null);
+        document.getElementById(`moveu-${delivery.id}`)?.querySelector('button')?.focus();
       }}
       onKeyDown={(event) => event.key === 'Escape' && onClose()}
     >
@@ -128,27 +125,22 @@ function Finish({ delivery, onClose }: { delivery: Delivery; onClose: () => void
         Prova: link ou texto curto
         <input autoFocus autoComplete="off" value={proof} onChange={(event) => setProof(event.target.value)} className={controlClass} />
       </label>
-      <fieldset className="flex flex-wrap items-center gap-x-5">
-        <legend className="text-second text-pencil">O que ela moveu</legend>
-        {options(movedLabel).map(({ value, label }) => (
-          <label key={value} className="inline-flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="radio" name={`moveu-${delivery.id}`} checked={moved === value} onChange={() => setMoved(value)} className="size-5 accent-ink" />
-            {label}
-          </label>
-        ))}
-      </fieldset>
-      <Checkbox label="Trabalho no próprio sistema" checked={system} onChange={(event) => setSystem(event.target.checked)} />
+      <div id={`moveu-${delivery.id}`} role="group" aria-label="O que ela moveu" className="flex flex-col gap-1">
+        <span className="text-second text-pencil">O que ela moveu? Escolher já conclui.</span>
+        <div className="flex flex-wrap gap-2">
+          {options(movedLabel).map(({ value, label }) => (
+            <Button key={value} onClick={() => void submit(value)}>
+              {label}
+            </Button>
+          ))}
+          <Button kind="quiet" onClick={onClose}>
+            Voltar
+          </Button>
+        </div>
+      </div>
       <p role="alert" className="text-red empty:hidden">
         {error}
       </p>
-      <div className="flex gap-3">
-        <Button kind="main" type="submit">
-          Salvar prova
-        </Button>
-        <Button kind="quiet" onClick={onClose}>
-          Fechar
-        </Button>
-      </div>
     </form>
   );
 }

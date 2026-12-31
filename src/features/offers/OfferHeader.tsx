@@ -50,12 +50,14 @@ export function OfferHeader({ offer }: { offer: Offer }) {
   const round = openRound(rounds.data);
   // O alerta de Hoje chega com o veredito já aberto.
   const asked = params.has('veredito');
-  const open: Open | null = chosen ?? (asked && active && round ? { kind: 'verdict' } : null);
+  const askedTest = params.has('teste') && active && Boolean(rounds.data) && !round && (offer.stage === 'pronta' || offer.stage === 'otimizacao');
+  const open: Open | null = chosen ?? (asked && active && round ? { kind: 'verdict' } : askedTest ? { kind: 'test' } : null);
   function close() {
     setOpen(null);
-    if (!asked) return;
+    if (!asked && !params.has('teste')) return;
     const next = new URLSearchParams(params);
     next.delete('veredito');
+    next.delete('teste');
     setParams(next, { replace: true });
   }
   const action = ((): { label: string; kind: Open['kind'] } => {

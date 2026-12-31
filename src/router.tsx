@@ -47,6 +47,10 @@ export const router = createBrowserRouter([
             path: '/ajustes',
             lazy: async () => ({ Component: (await import('./features/settings/SettingsPage')).SettingsPage }),
           },
+          {
+            path: '/manual',
+            lazy: async () => ({ Component: (await import('./features/manual/ManualPage')).ManualPage }),
+          },
           { path: '*', element: <p className="p-6">Esta página não existe.</p> },
         ],
       },

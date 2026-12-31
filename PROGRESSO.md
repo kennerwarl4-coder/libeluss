@@ -65,6 +65,16 @@ Não conferidos:
 - **Mudança no PROMPT.md, seção 17:** a pedido do Eduardo (25/12/2026), o primeiro acesso começa vazio, só com as contas e duas rotinas (migração 6). As ofertas antigas viraram exemplo dos testes (`scripts/exemplo.mjs`).
 - O repositório no GitHub é público, por decisão do Eduardo (25/12/2026): o sistema é aberto. Falta ele escolher a licença.
 
+- **Mudança no PROMPT.md:** a pedido do Eduardo (30/12/2026), o uso ficou mais simples para uma rotina sem hora fixa e com fases misturadas:
+  - Hoje tem o quadro "Agora", com um passo por vez (`lib/next-step.ts`). "Agora não" vale para o dia, só naquele aparelho.
+  - "Cadastrar oferta que já existe" cria a oferta já em Produção ou Pronta. O motivo fica no diário como exceção.
+  - Estratégia mostra quatro campos; o resto é opcional e fica recolhido.
+  - Concluir pede a prova e um toque. A caixa "Trabalho no próprio sistema" saiu da tela.
+  - O fechamento pede só a primeira entrega de amanhã, e já a cria.
+  - Os filtros de Ofertas só aparecem quando há mais de 5 ofertas, ou alguma pausada, descartada ou arquivada.
+  - O manual abre em `/manual` e é o próprio COMO-USAR.md.
+- Conferido em 30/12/2026: tipos, lint, 73 testes de lógica, 42 regras do banco, 45 testes de tela e a versão de publicação. O banco não mudou.
+
 ## Problemas conhecidos
 
 - Os algarismos da Caveat não têm largura idêntica, como diz o PROMPT.md: variam até 2,5%, ou 0,6 px na tabela. As colunas ficam alinhadas a olho. Na Kalam a variação passa de 6 px.
